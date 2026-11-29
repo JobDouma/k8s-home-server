@@ -3,11 +3,11 @@ kind: PersistentVolumeClaim
 metadata:
   name: media
   namespace: media
-  labels:
 spec:
   accessModes:
     - ReadWriteMany
   resources:
     requests:
       storage: 20Ti
-  volumeName: pv-media
+  storageClassName: ""          # ← CHANGE from "local-path"
+  volumeName: pv-media          # ← keep this (you already have it)
