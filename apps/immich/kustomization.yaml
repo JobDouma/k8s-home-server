@@ -9,4 +9,4 @@ resources:
   # - networkpolicy.yaml
   - secret.yaml
   - serverstransport.yaml
-  - servicemonitor.yaml
+  # - servicemonitor.yaml

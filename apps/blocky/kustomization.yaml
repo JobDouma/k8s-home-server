@@ -9,4 +9,4 @@ resources:
   - ingressroute.yaml
   - namespace.yaml
   - redis.yaml
-  - servicemonitor.yaml
+  # - servicemonitor.yaml
