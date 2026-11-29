@@ -1,7 +1,7 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: joplin
+  name: joplin-server
   namespace: joplin
 spec:
   entryPoints:
@@ -13,7 +13,7 @@ spec:
         - name: traefik-chain-noauth
           namespace: networking
       services:
-        - name: joplin
+        - name: joplin-server
           port: 22300
   tls:
     secretName: joplin-tls

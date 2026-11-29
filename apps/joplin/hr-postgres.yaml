@@ -32,24 +32,6 @@ spec:
     controllers:
       postgres:
         strategy: Recreate
-        initContainers:
-          fix-permissions:
-            image:
-              repository: busybox
-              tag: latest@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
-            command:
-            - sh
-            - -c
-            - 'mkdir -p /var/lib/postgresql/data/pgdata
-
-              chown -R 999:999 /var/lib/postgresql/data
-
-              chmod 700 /var/lib/postgresql/data/pgdata
-
-              '
-            securityContext:
-              runAsUser: 0
-              runAsNonRoot: false
         containers:
           app:
             image:
@@ -57,12 +39,11 @@ spec:
               tag: 18@sha256:5a5a84b19854a9ffaa54082c166ff4ec27473a361e496e5ea167f298f2da9722
               pullPolicy: IfNotPresent
             envFrom:
-            - secretRef:
-                name: joplin-secret
+              - secretRef:
+                  name: joplin-secret
             env:
               PGDATA: /var/lib/postgresql/data/pgdata
               POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=trust
-              POSTGRES_HOST: 0.0.0.0
               TZ: Europe/Amsterdam
             resources:
               requests:
@@ -75,30 +56,21 @@ spec:
                 enabled: true
                 spec:
                   exec:
-                    command:
-                    - sh
-                    - -c
-                    - pg_isready -U "$POSTGRES_USER"
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
                   failureThreshold: 30
                   periodSeconds: 5
               readiness:
                 enabled: true
                 spec:
                   exec:
-                    command:
-                    - sh
-                    - -c
-                    - pg_isready -U "$POSTGRES_USER"
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
               liveness:
                 enabled: true
                 spec:
                   exec:
-                    command:
-                    - sh
-                    - -c
-                    - pg_isready -U "$POSTGRES_USER"
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
     service:
-      postgres:
+      joplin-postgres:
         controller: postgres
         type: ClusterIP
         ports:
@@ -115,4 +87,4 @@ spec:
         advancedMounts:
           postgres:
             app:
-            - path: /var/lib/postgresql/data
+              - path: /var/lib/postgresql/data

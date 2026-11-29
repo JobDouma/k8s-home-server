@@ -12,12 +12,12 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: joplin
+  name: joplin-server
   namespace: joplin
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: joplin
+      app.kubernetes.io/name: joplin-server
   policyTypes:
     - Ingress
     - Egress
@@ -44,23 +44,6 @@ spec:
               app.kubernetes.io/name: joplin-postgres
       ports:
         - port: 5432
-    # NTP (UDP 123)
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-      ports:
-        - port: 123
-          protocol: UDP
-    # API server (if needed)
-    - to:
-        - ipBlock:
-            cidr: 10.96.0.1/32
-      ports:
-        - port: 443
-    # Allow egress to pod network for internal communication
-    - to:
-        - ipBlock:
-            cidr: 10.244.0.0/16
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -78,7 +61,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: joplin
+              app.kubernetes.io/name: joplin-server
       ports:
         - port: 5432
   egress: []
