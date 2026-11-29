@@ -95,3 +95,32 @@ variable "sops_age_key_file" {
   type        = string
   default     = "~/.config/sops/age/keys.txt"
 }
+
+# ── Authentik VM ──────────────────────────────────────────────
+variable "authentik_vm_ip" {
+  description = "Static IP of the Authentik VM on pve-lenovo."
+  type        = string
+  default     = "10.10.10.40"
+}
+
+variable "authentik_vm_user" {
+  type    = string
+  default = "job"
+}
+
+variable "authentik_vm_ssh_public_key" {
+  description = "SSH public key injected via cloud-init."
+  type        = string
+}
+
+variable "snippets_datastore_id" {
+  description = "Datastore with the 'snippets' content type enabled (needed for cloud-init user-data)."
+  type        = string
+  default     = "local"
+}
+
+variable "authentik_vm_password" {
+  description = "Plain-text password for the authentik VM user (used by cloud-init)."
+  type        = string
+  sensitive   = true
+}
