@@ -4,12 +4,14 @@ kind: Kustomization
 metadata:
   name: certificates
   namespace: flux-system
+# certificates.yaml: add wait so the ClusterIssuer is Ready before anything uses it
 spec:
   interval: 10m
   path: ./infrastructure/certificates
   prune: true
+  wait: true
   dependsOn:
-    - name: cert-manager      # CRDs exist before this runs
+    - name: cert-manager
   sourceRef:
     kind: GitRepository
     name: flux-system

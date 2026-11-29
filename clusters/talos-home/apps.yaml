@@ -6,6 +6,8 @@ metadata:
 spec:
   dependsOn:
     - name: infrastructure
+    - name: certificates
+    - name: traefik-config
   interval: 10m
   path: ./apps
   prune: true

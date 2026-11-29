@@ -9,4 +9,5 @@ resources:
   - cert-manager.yaml
   - certificates.yaml
   - cilium.yaml
+  - traefik-config.yaml
   - flux-system
