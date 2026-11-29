@@ -9,14 +9,15 @@ spec:
   install:
     remediation:
       retries: 3
+    crds: CreateReplace
   upgrade:
     remediation:
       retries: 3
+    crds: CreateReplace
 
   chart:
     spec:
       chart: tailscale-operator
-      # renovate: registryUrl=https://pkgs.tailscale.com/helmcharts
       version: "1.102.4"
       sourceRef:
         kind: HelmRepository
@@ -39,7 +40,6 @@ spec:
     apiServerProxyConfig:
       mode: "true"
 
-    # ========== NEW: Resources ==========
     resources:
       requests:
         cpu: 50m
@@ -47,9 +47,7 @@ spec:
       limits:
         cpu: 200m
         memory: 256Mi
-    # ====================================
 
-    # Emit Prometheus metrics for the operator pod itself
     podAnnotations:
       prometheus.io/scrape: "true"
       prometheus.io/port: "9090"

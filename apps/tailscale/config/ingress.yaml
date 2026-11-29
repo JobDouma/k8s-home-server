@@ -26,27 +26,27 @@
 # Check yours with:
 #   kubectl get svc -n monitoring | grep grafana
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: grafana
-  namespace: monitoring
-  annotations:
-    # Route through the shared HA ProxyGroup instead of a dedicated single pod
-    tailscale.com/proxy-group: "homelab-ingress"
-  labels:
-    app.kubernetes.io/managed-by: flux
-spec:
-  ingressClassName: tailscale
-  defaultBackend:
-    service:
-      name: kube-prometheus-stack-grafana   # adjust to your actual service name
-      port:
-        number: 80
-  tls:
-    - hosts:
-        - grafana   # becomes grafana.<tailnet>.ts.net
----
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: grafana
+#   namespace: monitoring
+#   annotations:
+#     # Route through the shared HA ProxyGroup instead of a dedicated single pod
+#     tailscale.com/proxy-group: "homelab-ingress"
+#   labels:
+#     app.kubernetes.io/managed-by: flux
+# spec:
+#   ingressClassName: tailscale
+#   defaultBackend:
+#     service:
+#       name: kube-prometheus-stack-grafana   # adjust to your actual service name
+#       port:
+#         number: 80
+#   tls:
+#     - hosts:
+#         - grafana   # becomes grafana.<tailnet>.ts.net
+# ---
 # More examples — uncomment and adjust as needed:
 #
 # apiVersion: networking.k8s.io/v1

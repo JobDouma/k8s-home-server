@@ -1,0 +1,23 @@
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: homelab-subnet-router
+  namespace: tailscale
+  labels:
+    app.kubernetes.io/managed-by: flux
+spec:
+  hostnamePrefix: apps-subnet
+  replicas: 2
+  proxyClass: homelab
+  tags:
+    - tag:k8s
+  subnetRouter:
+    advertiseRoutes:
+      - 10.10.10.100/32
+      - 10.10.10.53/32
+      - 10.10.10.10/32
+      - 10.10.10.1/32
+      - 10.10.10.3/32
+      - 10.10.10.4/32
+      - 10.10.10.20/32
+      - 10.244.0.0/16

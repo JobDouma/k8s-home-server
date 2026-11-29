@@ -18,7 +18,8 @@ resources:
 
   - stakater-reloader
   - renovate
-  - tailscale
+  - tailscale/config
+  - tailscale/operator
   - truenas-nfs
   - recyclarr
   - immich
