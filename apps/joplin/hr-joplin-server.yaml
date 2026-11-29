@@ -55,7 +55,7 @@ spec:
               POSTGRES_HOST: joplin-postgres
               POSTGRES_PORT: "5432"
               SIGNUP_ENABLED: "0"          # no self-registration
-              DISABLE_NTP_CHECK: "true"    # removes external NTP dependency
+              MAX_TIME_DRIFT: "0"
               PM2_HOME: /home/joplin/.pm2
               TZ: Europe/Amsterdam
             envFrom:
