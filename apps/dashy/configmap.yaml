@@ -112,11 +112,6 @@ data:
             icon: fas fa-route
             url: https://traefik.lan
 
-          - title: Omni
-            description: Talos Machine Management
-            icon: fas fa-server
-            url: https://omni.lan
-
           - title: Cilium                     # <-- new tile
             description: Hubble Network Observability
             icon: fas fa-network-wired
@@ -142,15 +137,20 @@ data:
             icon: fas fa-shield-alt
             url: https://blocky.lan
 
-          - title: UniFi Controller
-            description: Network Controller
+          - title: Omada
+            description: Access Point Management
             icon: fas fa-wifi
-            url: https://unifi.lan
+            url: https://omada.lan
 
-          - title: Router
-            description: Gateway Management
+          - title: Switch
+            description: Horaco Managed Switch
             icon: fas fa-ethernet
-            url: https://router.lan
+            url: https://switch.lan
+
+          - title: OPNsense
+            description: Firewall & Gateway
+            icon: fas fa-ethernet
+            url: https://opnsense.lan
 
 
       - name: Security

@@ -27,7 +27,7 @@ spec:
   values:
 
     nfs:
-      server: 192.168.2.5
+      server: 10.10.10.10
       path: /mnt/tank/configs
       mountOptions:
         - vers=4.1

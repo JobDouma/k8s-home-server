@@ -20,17 +20,11 @@ spec:
 
   subnetRouter:
     advertiseRoutes:
-      # --- Web apps behind Traefik ---
-      - 192.168.2.100/32  # traefik (dashy, jellyfin, jellyseerr, radarr, sonarr,
-                           # qbittorrent, prowlarr, prometheus, grafana, joplin,
-                           # traefik, blocky-ui, freshrss, auth, falco, gotify,
-                           # immich, uptime-kuma, argus — all .lan names)
-
-      # --- Direct infra IPs, not behind Traefik ---
-      - 192.168.2.53/32   # blocky (DNS)
-      - 192.168.2.5/32    # truenas.lan
-      - 192.168.2.254/32  # router.lan
-      - 192.168.2.12/32   # omni.lan (runs on ubuntu-server host itself)
-
-      # --- Pod CIDR, for direct pod/service access (Hubble, in-cluster tools, etc) ---
-      - 10.244.0.0/16
+      - 10.10.10.100/32  # traefik (all .lan web apps)
+      - 10.10.10.53/32   # blocky DNS
+      - 10.10.10.10/32   # truenas
+      - 10.10.10.1/32    # opnsense
+      - 10.10.10.3/32    # switch
+      - 10.10.10.4/32    # omada
+      - 10.10.10.20/32   # auth (ubuntu host)
+      - 10.244.0.0/16    # pod CIDR

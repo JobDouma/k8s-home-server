@@ -101,30 +101,29 @@ data:
     customDNS:
       filterUnmappedTypes: true
       mapping:
-        # --- All web apps go through Traefik (192.168.2.100) ---
-        dashy.lan: 192.168.2.100
-        jellyfin.lan: 192.168.2.100
-        jellyseerr.lan: 192.168.2.100
-        radarr.lan: 192.168.2.100
-        sonarr.lan: 192.168.2.100
-        qbittorrent.lan: 192.168.2.100
-        prowlarr.lan: 192.168.2.100
-        prometheus.lan: 192.168.2.100
-        grafana.lan: 192.168.2.100
-        joplin.lan: 192.168.2.100
-        traefik.lan: 192.168.2.100
-        blocky.lan: 192.168.2.100
-        freshrss.lan: 192.168.2.100
-        
-        falco.lan: 192.168.2.100
-        gotify.lan: 192.168.2.100
-        immich.lan: 192.168.2.100
-        uptime-kuma.lan: 192.168.2.100
-        argus.lan: 192.168.2.100
-        cilium.lan: 192.168.2.100         # <-- added
-
-        # --- Direct infrastructure IPs (NOT behind Traefik) ---
-        truenas.lan: 192.168.2.5
-        router.lan: 192.168.2.254
-        omni.lan: 192.168.2.12
-        auth.lan: 192.168.2.12
+        # Web apps via Traefik
+        dashy.lan: 10.10.10.100
+        jellyfin.lan: 10.10.10.100
+        jellyseerr.lan: 10.10.10.100
+        radarr.lan: 10.10.10.100
+        sonarr.lan: 10.10.10.100
+        qbittorrent.lan: 10.10.10.100
+        prowlarr.lan: 10.10.10.100
+        prometheus.lan: 10.10.10.100
+        grafana.lan: 10.10.10.100
+        joplin.lan: 10.10.10.100
+        traefik.lan: 10.10.10.100
+        blocky.lan: 10.10.10.100
+        freshrss.lan: 10.10.10.100
+        falco.lan: 10.10.10.100
+        gotify.lan: 10.10.10.100
+        immich.lan: 10.10.10.100
+        uptime-kuma.lan: 10.10.10.100
+        argus.lan: 10.10.10.100
+        cilium.lan: 10.10.10.100
+        # Direct infrastructure
+        truenas.lan: 10.10.10.10
+        opnsense.lan: 10.10.10.1
+        switch.lan: 10.10.10.3
+        omada.lan: 10.10.10.6
+        #auth.lan: 10.10.10.20     # assumption: Authentik runs on the Ubuntu host
