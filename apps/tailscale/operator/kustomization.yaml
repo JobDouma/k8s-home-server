@@ -7,4 +7,3 @@ resources:
   - secret.yaml
   - helmrelease.yaml
   - rbac.yaml
-  # - servicemonitor.yaml
