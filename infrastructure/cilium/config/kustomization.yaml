@@ -4,4 +4,3 @@ kind: Kustomization
 resources:
   - ippools.yaml
   - l2-announcement.yaml
-  

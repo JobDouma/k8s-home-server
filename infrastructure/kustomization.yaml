@@ -2,56 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  # ──────────────────────────────────────
-  # Cilium
-  # ──────────────────────────────────────
-  - cilium/controller
-  - cilium/config
-
-  # ──────────────────────────────────────
-  # Storage
-  # ──────────────────────────────────────
-  - storage/namespace.yaml
-  - storage/pv-media.yaml
-  - storage/pvc-media.yaml
-
-  # ──────────────────────────────────────
-  # Traefik
-  # ──────────────────────────────────────
-  - traefik/namespace.yaml
-  - traefik/helmrepository.yaml
-  - traefik/helmrelease.yaml
-  - traefik/ingressroute.yaml
-  - traefik/middlewares.yaml
-  - traefik/servicemonitor.yaml
-  - traefik/certificate.yaml
-  - traefik/clusterrole.yaml
-
-
-  # ──────────────────────────────────────
-  # Kube Metrics Server
-  # ──────────────────────────────────────
-  - metrics-server/helmrepository.yaml
-  - metrics-server/helmrelease.yaml
-
-  # ──────────────────────────────────────
-  # Cert Manager
-  # ──────────────────────────────────────
-  - cert-manager/namespace.yaml
-  - cert-manager/helmrepository.yaml
-  - cert-manager/helmrelease.yaml
-
-  # ──────────────────────────────────────
-  # Certificates
-  # ──────────────────────────────────────
-  - certificates/00-selfsigning-issuer.yaml
-  - certificates/10-homelab-ca.yaml
-  - certificates/20-homelab-ca-issuer.yaml
-
+  - storage
+  - traefik/controller
+  - metrics-server
   - local-path-storage
-
-  # ──────────────────────────────────────
-  # CoreDNS to Blocky
-  # ──────────────────────────────────────
-  - coredns/configmap.yaml
-  - coredns/servicemonitor.yaml
+  - coredns
