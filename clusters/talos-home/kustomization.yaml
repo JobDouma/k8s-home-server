@@ -10,4 +10,5 @@ resources:
   - certificates.yaml
   - cilium.yaml
   - traefik-config.yaml
+  - tailscale-config.yaml
   - flux-system
