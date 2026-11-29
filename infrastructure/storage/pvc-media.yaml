@@ -9,5 +9,5 @@ spec:
   resources:
     requests:
       storage: 20Ti
-  storageClassName: ""          # ← CHANGE from "local-path"
-  volumeName: pv-media          # ← keep this (you already have it)
+  storageClassName: ""
+  volumeName: pv-media
