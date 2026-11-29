@@ -3,6 +3,3 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - upstream.yaml
-patches:
-  - path: patch-node-selector.yaml
-  - path: patch-default-storageclass.yaml
