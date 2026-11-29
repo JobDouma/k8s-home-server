@@ -7,26 +7,52 @@ spec:
   interval: 30m
   timeout: 15m
   install:
-    remediation: { retries: -1 }
+    remediation:
+      retries: -1
   upgrade:
-    remediation: { retries: 3 }
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: cilium
+      version: 1.20.2
+      sourceRef:
+        kind: HelmRepository
+        name: cilium
+        namespace: kube-system
   values:
-    k8sServiceHost: localhost      # Talos KubePrism; fallback: 10.10.10.30
-    k8sServicePort: 7445           # fallback: 6443
+    # Talos KubePrism (enabled by default). Fallback: 10.10.10.30 / 6443
+    k8sServiceHost: localhost
+    k8sServicePort: 7445
     kubeProxyReplacement: true
-    ipam: { mode: kubernetes }
     devices: ens18
-    l2announcements: { enabled: true }
-    externalIPs: { enabled: true }
-    k8sClientRateLimit: { qps: 20, burst: 40 }   # L2 leader-election leases are chatty
-    # Required on Talos:
+    masqueradeInterfaces: ens18
+    enableIPv4Masquerade: true
+    ipam:
+      mode: kubernetes
+    l2announcements:
+      enabled: true
+    externalIPs:
+      enabled: true
+    k8sClientRateLimit:        # L2 leader-election leases are chatty
+      qps: 20
+      burst: 40
+    # Required on Talos
     securityContext:
       capabilities:
         ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
         cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
     cgroup:
-      autoMount: { enabled: false }
+      autoMount:
+        enabled: false
       hostRoot: /sys/fs/cgroup
+    hubble:
+      enabled: true
+      relay:
+        enabled: true
+        replicas: 1
+      ui:
+        enabled: true
     image:
       repository: quay.io/cilium/cilium
       tag: v1.20.2
@@ -47,4 +73,3 @@ spec:
           cpu: 200m
           memory: 1Gi
     rollOutCiliumPods: true
-    enableIPv4Masquerade: true
