@@ -70,7 +70,7 @@ spec:
               DB_CLIENT: pg
               POSTGRES_HOST: joplin-postgres
               POSTGRES_PORT: '5432'
-              SIGNUP_ENABLED: '0'
+              SIGNUP_ENABLED: '1'
               PM2_HOME: /home/joplin/.pm2
               TZ: Europe/Amsterdam
               DISABLE_NTP_CHECK: 'false'
