@@ -9,5 +9,5 @@ spec:
   resources:
     requests:
       storage: 20Ti
-  storageClassName: ""
-  volumeName: pv-media
+  storageClassName: ""                # ← was "local-path" ← THIS IS THE FIX
+  volumeName: pv-media                # ← keep so it binds to this exact PV

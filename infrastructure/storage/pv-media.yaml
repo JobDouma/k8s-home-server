@@ -8,12 +8,12 @@ spec:
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
-  storageClassName: ""                # ← static binding
-  mountOptions:
-    - nfsvers=4.1                     # ← explicit, matches TrueNAS default
+  storageClassName: ""                # ← static binding (was empty, keep it explicit)
+  mountOptions:                       # ← add these
+    - nfsvers=4.1
     - hard
     - timeo=600
     - retrans=2
   nfs:
-    server: 10.10.10.10               # ← CHANGE from 192.168.2.5
+    server: 10.10.10.10               # ← was 192.168.2.5
     path: /mnt/tank/media
