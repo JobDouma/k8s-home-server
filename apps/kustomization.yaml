@@ -16,23 +16,11 @@ resources:
   - joplin
   - dashy
 
-  - victoria-metrics
-  - grafana
-  - promtail
-  - loki
-
-  - kyverno
   - stakater-reloader
   - renovate
   - tailscale
   - truenas-nfs
   - recyclarr
-  - gotify
-  - falco
   - immich
   - hubble
-
-  # Enable when ready
-  # - argus
-  # - networkpolicies
-  # - uptime-kuma
+  - infra-monitoring
