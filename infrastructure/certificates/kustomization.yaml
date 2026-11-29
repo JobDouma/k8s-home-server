@@ -5,3 +5,4 @@ resources:
   - 00-selfsigning-issuer.yaml
   - 10-homelab-ca.yaml
   - 20-homelab-ca-issuer.yaml
+  - homelab-ca-secret.yaml
