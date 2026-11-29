@@ -1,0 +1,20 @@
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata: { name: dns-pool }
+spec:
+  blocks: [{ cidr: 10.10.10.53/32 }]
+  serviceSelector: { matchLabels: { io.cilium/lb-pool: dns } }
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata: { name: traefik-pool }
+spec:
+  blocks: [{ cidr: 10.10.10.100/32 }]
+  serviceSelector: { matchLabels: { io.cilium/lb-pool: traefik } }
+---
+apiVersion: cilium.io/v2alpha1
+kind: CiliumLoadBalancerIPPool
+metadata: { name: general-pool }
+spec:
+  blocks: [{ start: 10.10.10.200, stop: 10.10.10.250 }]
+  serviceSelector: { matchLabels: { io.cilium/lb-pool: general } }

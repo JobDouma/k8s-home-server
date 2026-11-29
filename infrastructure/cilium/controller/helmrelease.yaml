@@ -1,0 +1,50 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cilium
+  namespace: kube-system
+spec:
+  interval: 30m
+  timeout: 15m
+  install:
+    remediation: { retries: -1 }
+  upgrade:
+    remediation: { retries: 3 }
+  values:
+    k8sServiceHost: localhost      # Talos KubePrism; fallback: 10.10.10.30
+    k8sServicePort: 7445           # fallback: 6443
+    kubeProxyReplacement: true
+    ipam: { mode: kubernetes }
+    devices: ens18
+    l2announcements: { enabled: true }
+    externalIPs: { enabled: true }
+    k8sClientRateLimit: { qps: 20, burst: 40 }   # L2 leader-election leases are chatty
+    # Required on Talos:
+    securityContext:
+      capabilities:
+        ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+        cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+    cgroup:
+      autoMount: { enabled: false }
+      hostRoot: /sys/fs/cgroup
+    image:
+      repository: quay.io/cilium/cilium
+      tag: v1.20.2
+      digest: sha256:ae9ea21f7427fe24bc6ea7247eb552157a1b0a431744045d3f641545ca71d11b
+      useDigest: true
+    operator:
+      replicas: 1
+      image:
+        repository: quay.io/cilium/operator
+        tag: v1.20.2
+        useDigest: true
+        genericDigest: sha256:6c3885fc7b629099fdbe2a5c87869c86feb825fa18fae299eac0f61918d16ecf
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 200m
+          memory: 1Gi
+    rollOutCiliumPods: true
+    enableIPv4Masquerade: true

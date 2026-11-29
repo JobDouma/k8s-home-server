@@ -30,6 +30,7 @@ resources:
   - gotify
   - falco
   - immich
+  - hubble
 
   # Enable when ready
   # - argus
