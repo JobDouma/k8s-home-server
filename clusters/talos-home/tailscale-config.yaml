@@ -1,6 +1,29 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: tailscale-operator
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./apps/tailscale/operator
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age        # whatever your age key secret is called
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: tailscale-operator
+      namespace: tailscale
+  timeout: 10m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: tailscale-config
   namespace: flux-system
 spec:
@@ -11,9 +34,4 @@ spec:
     kind: GitRepository
     name: flux-system
   dependsOn:
-    - name: apps          # or better: depend on a dedicated tailscale operator kustomization
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
-  wait: true
+    - name: tailscale-operator   # was: apps
