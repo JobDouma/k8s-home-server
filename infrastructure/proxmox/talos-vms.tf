@@ -21,16 +21,13 @@ resource "proxmox_virtual_environment_vm" "talos" {
   started         = true
   stop_on_destroy = true
 
-  # Do NOT enable the Proxmox agent here. The Talos qemu-guest-agent
-  # extension doesn't come up in maintenance mode, so the provider would
-  # hang waiting for a reply. terraform_data.enable_agent sets this on
-  # AFTER Talos is installed — and ignore_changes prevents the next
-  # apply from reverting it back to false (which would reboot the VM
-  # and leave the guest agent stranded).
   agent {
     enabled = false
+    timeout = "2m"          # fail fast; the warning is non-fatal
+    wait_for_ip {
+      disabled = true       # skip the guest-agent IP poll entirely
+    }
   }
-
   cpu {
     cores = 4
     type  = "x86-64-v2-AES"
@@ -68,8 +65,8 @@ resource "proxmox_virtual_environment_vm" "talos" {
   ]
 
   lifecycle {
-    prevent_destroy       = false
-    replace_triggered_by  = [terraform_data.vm_revision]
-    ignore_changes        = [agent]
+    prevent_destroy      = false
+    replace_triggered_by = [terraform_data.vm_revision]
+    ignore_changes       = [agent[0].enabled]
   }
 }

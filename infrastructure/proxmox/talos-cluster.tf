@@ -53,6 +53,20 @@ locals {
           }
         }
       }),
+
+      # 4a. Remove the default Flannel CNI (Cilium owns networking)
+      yamlencode({
+        apiVersion = "v1alpha1"
+        kind       = "KubeFlannelCNIConfig"
+        "$patch"   = "delete"
+      }),
+
+      # 4b. Disable kube-proxy (Cilium replaces it)
+      yamlencode({
+        apiVersion = "v1alpha1"
+        kind       = "KubeProxyConfig"
+        enabled    = false
+      }),
     ]
   }
 }

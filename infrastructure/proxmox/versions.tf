@@ -18,6 +18,10 @@ terraform {
       source  = "fluxcd/flux"
       version = "~> 1.4"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.30"
+    }
   }
 }
 
@@ -33,3 +37,7 @@ provider "proxmox" {
 }
 
 provider "talos" {}
+
+provider "kubernetes" {
+  config_path = "${path.module}/kubeconfig"
+}

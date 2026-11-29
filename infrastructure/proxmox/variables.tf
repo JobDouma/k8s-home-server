@@ -87,3 +87,11 @@ variable "flux_version" {
   type        = string
   default     = "v2.4.0"
 }
+
+# ── SOPS age key ──────────────────────────────────────────────
+
+variable "sops_age_key_file" {
+  description = "Path to the SOPS age private key file used by Flux to decrypt secrets. Supports ~ expansion."
+  type        = string
+  default     = "~/.config/sops/age/keys.txt"
+}

@@ -44,6 +44,6 @@ resource "kubernetes_secret" "sops_age" {
   }
 
   data = {
-    "age.agekey" = file("${path.module}/age.agekey")
+    "age.agekey" = file(pathexpand(var.sops_age_key_file))
   }
 }
