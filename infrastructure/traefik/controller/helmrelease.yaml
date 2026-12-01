@@ -131,9 +131,5 @@ spec:
     api:
       dashboard: true
 
-    serversTransport:
-      forwardingTimeouts:
-        responseHeaderTimeout: 0
-
     # Keep only the flags that have no structured equivalent (or that you prefer as CLI)
     additionalArguments: []
