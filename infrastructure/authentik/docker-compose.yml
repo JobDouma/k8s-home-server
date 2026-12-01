@@ -6,8 +6,7 @@ services:
     container_name: authentik-server
     restart: unless-stopped
     command: server
-    env_file:
-      - .env
+    env_file: .env
     environment:
       AUTHENTIK_POSTGRESQL__HOST: postgres
       AUTHENTIK_POSTGRESQL__PORT: 5432
@@ -33,9 +32,9 @@ services:
       test: ["CMD", "ak", "healthcheck"]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 120s
-    mem_limit: 1024m
+      retries: 5
+      start_period: 90s
+    mem_limit: 768m
     mem_reservation: 256m
 
   authentik-worker:
@@ -43,8 +42,7 @@ services:
     container_name: authentik-worker
     restart: unless-stopped
     command: worker
-    env_file:
-      - .env
+    env_file: .env
     environment:
       AUTHENTIK_POSTGRESQL__HOST: postgres
       AUTHENTIK_POSTGRESQL__PORT: 5432
@@ -54,7 +52,6 @@ services:
       AUTHENTIK_REDIS__PORT: 6379
       AUTHENTIK_REDIS__DB: 0
       AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
-      AUTHENTIK_WEB__PATH: /
     volumes:
       - ./blueprints:/blueprints/custom:ro
       - authentik-media:/media
@@ -63,8 +60,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    mem_limit: 1536m
-    mem_reservation: 512m
+    mem_limit: 1024m
+    mem_reservation: 384m
 
   postgres:
     image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
@@ -81,14 +78,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    mem_limit: 512m
+    mem_limit: 384m
     mem_reservation: 128m
 
   redis:
     image: redis:alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     container_name: authentik-redis
     restart: unless-stopped
-    command: redis-server --appendonly yes
+    command: redis-server --appendonly yes --save 60 1
     volumes:
       - authentik-redis:/data
     healthcheck:
@@ -96,8 +93,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    mem_limit: 256m
-    mem_reservation: 64m
+    mem_limit: 128m
+    mem_reservation: 32m
 
 volumes:
   authentik-postgres:

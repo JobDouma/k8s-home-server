@@ -124,3 +124,21 @@ variable "authentik_vm_password" {
   type        = string
   sensitive   = true
 }
+
+variable "authentik_secret_key" {
+  type      = string
+  sensitive = true
+  # generate once: openssl rand -base64 48
+}
+
+variable "authentik_postgres_password" {
+  type      = string
+  sensitive = true
+  # generate once: openssl rand -base64 24
+}
+
+variable "authentik_bootstrap_password" {
+  type      = string
+  sensitive = true
+  default   = ""   # leave empty for random password printed in logs
+}
