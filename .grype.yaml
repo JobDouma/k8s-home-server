@@ -1,0 +1,4 @@
+# Temporary ignores while upstream images catch up
+ignore:
+  - vulnerability: CVE-2026-4738
+    reason: "zlib Critical - waiting for upstream Alpine image rebuilds (fixed in 1.4-r0)"

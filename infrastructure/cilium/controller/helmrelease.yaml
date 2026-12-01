@@ -6,46 +6,79 @@ metadata:
 spec:
   interval: 30m
   timeout: 15m
+
+  chart:
+    spec:
+      chart: cilium
+      version: "1.20.5"
+      sourceRef:
+        kind: HelmRepository
+        name: cilium
+        namespace: kube-system
+      reconcileStrategy: ChartVersion
+
   install:
     remediation:
       retries: -1
   upgrade:
     remediation:
       retries: 3
-  chart:
-    spec:
-      chart: cilium
-      version: 1.20.2
-      sourceRef:
-        kind: HelmRepository
-        name: cilium
-        namespace: kube-system
+      remediateLastFailure: true
+    cleanupOnFail: true
+
   values:
-    # Talos KubePrism (enabled by default). Fallback: 10.10.10.30 / 6443
+    # --- Talos specific ---
     k8sServiceHost: localhost
-    k8sServicePort: 7445
+    k8sServicePort: 7445                  # KubePrism
     kubeProxyReplacement: true
+
+    # Network interface (adjust if your interface is different)
     devices: ens18
     masqueradeInterfaces: ens18
     enableIPv4Masquerade: true
+
+    # IPAM
     ipam:
       mode: kubernetes
+
+    # L2 Announcements + ExternalIPs
     l2announcements:
       enabled: true
     externalIPs:
       enabled: true
-    k8sClientRateLimit:        # L2 leader-election leases are chatty
-      qps: 20
-      burst: 40
-    # Required on Talos
+
+    # Rate limiting (important when using L2 leader election)
+    k8sClientRateLimit:
+      qps: 30
+      burst: 60
+
+    # Required capabilities on Talos
     securityContext:
       capabilities:
-        ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
-        cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+        ciliumAgent:
+          - CHOWN
+          - KILL
+          - NET_ADMIN
+          - NET_RAW
+          - IPC_LOCK
+          - SYS_ADMIN
+          - SYS_RESOURCE
+          - DAC_OVERRIDE
+          - FOWNER
+          - SETGID
+          - SETUID
+        cleanCiliumState:
+          - NET_ADMIN
+          - SYS_ADMIN
+          - SYS_RESOURCE
+
+    # cgroup (Talos requirement)
     cgroup:
       autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
+
+    # Hubble
     hubble:
       enabled: true
       relay:
@@ -53,23 +86,25 @@ spec:
         replicas: 1
       ui:
         enabled: true
-    image:
-      repository: quay.io/cilium/cilium
-      tag: v1.20.2
-      digest: sha256:ae9ea21f7427fe24bc6ea7247eb552157a1b0a431744045d3f641545ca71d11b
-      useDigest: true
+        replicas: 1
+        ingress:
+          enabled: false          # manage ingress yourself if needed
+
+    # Operator
     operator:
       replicas: 1
-      image:
-        repository: quay.io/cilium/operator
-        tag: v1.20.2
-        useDigest: true
-        genericDigest: sha256:6c3885fc7b629099fdbe2a5c87869c86feb825fa18fae299eac0f61918d16ecf
       resources:
         requests:
           cpu: 50m
           memory: 128Mi
         limits:
-          cpu: 200m
-          memory: 1Gi
+          memory: 512Mi
+
+    # Rollout behaviour
     rollOutCiliumPods: true
+
+    # Optional but recommended
+    prometheus:
+      enabled: false              # enable if you have Prometheus
+    envoy:
+      enabled: true               # explicit (default is true in 1.20)
