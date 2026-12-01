@@ -70,62 +70,60 @@ jobs:
 
       - name: Extract and scan changed images
         run: |
+          set -euo pipefail
           echo "=== Detecting changed image references in PR ==="
 
-          # Get full diff of yaml files changed in this PR
-          DIFF=$(git diff origin/main...HEAD -- '*.yaml' '*.yml')
+          DIFF=$(git diff origin/main...HEAD -- '*.yaml' '*.yml' || true)
 
           if [ -z "$DIFF" ]; then
             echo "No YAML files changed, skipping image scan"
             exit 0
           fi
 
-          # Extract added lines containing image repository + tag patterns
-          # Handles both:
-          #   repository: louislam/uptime-kuma
-          #   tag: "2.3.0@sha256:..."
-          # and inline:
-          #   image: louislam/uptime-kuma:2.3.0@sha256:...
-
           FAILED=0
           SCANNED=0
+          declare -A SEEN
 
-          # Pattern 1: bjw-s app-template style (repository + tag on separate lines)
-          # Extract repository values from added lines
-          REPOS=$(echo "$DIFF" | grep '^\+' | grep -oP '(?<=repository:\s{0,10})[\w.\-/]+' | sort -u || true)
-          TAGS=$(echo "$DIFF" | grep '^\+' | grep -oP '(?<=tag:\s{0,10}")[^"]+' | sort -u || true)
+          scan_ref() {
+            local ref="$1"
+            if [[ -n "${SEEN[$ref]:-}" ]]; then
+              return
+            fi
+            SEEN[$ref]=1
+            echo "  Scanning: $ref"
+            # --fail-on critical + optional .grype.yaml support
+            if ! grype "$ref" --fail-on critical --config .grype.yaml --output table 2>/dev/null; then
+              # fallback if no .grype.yaml exists
+              if ! grype "$ref" --fail-on critical --output table; then
+                FAILED=1
+              fi
+            fi
+            SCANNED=$((SCANNED + 1))
+            echo
+          }
 
-          if [ -n "$REPOS" ] && [ -n "$TAGS" ]; then
-            echo "Found repository/tag pairs:"
-            while IFS= read -r repo; do
-              while IFS= read -r tag; do
-                # Clean tag — strip sha256 digest for the reference
-                # but keep full ref for accurate scanning
-                REF="${repo}:${tag}"
-                echo "  Scanning: $REF"
-                grype "$REF" --fail-on critical --output table || FAILED=1
-                SCANNED=$((SCANNED + 1))
-              done <<< "$TAGS"
-            done <<< "$REPOS"
-          fi
+          # 1. Inline image: references
+          while IFS= read -r ref; do
+            [[ -z "$ref" ]] && continue
+            scan_ref "$ref"
+          done < <(echo "$DIFF" | grep '^\+' | grep -oP '(?<=image:\s{0,20})[\w.\-/:@]+' | grep ':' || true)
 
-          # Pattern 2: inline image references
-          # e.g. image: nginx:1.25@sha256:...
-          INLINE=$(echo "$DIFF" | grep '^\+' | grep -oP '(?<=image:\s{0,10})[\w.\-/:@]+' | grep ':' | sort -u || true)
-
-          if [ -n "$INLINE" ]; then
-            echo "Found inline image references:"
-            while IFS= read -r ref; do
-              echo "  Scanning: $ref"
-              grype "$ref" --fail-on critical --output table || FAILED=1
-              SCANNED=$((SCANNED + 1))
-            done <<< "$INLINE"
-          fi
+          # 2. repository: + tag: pairs (context-aware)
+          CURRENT_REPO=""
+          while IFS= read -r line; do
+            if [[ "$line" =~ repository:[[:space:]]*([a-zA-Z0-9._/-]+) ]]; then
+              CURRENT_REPO="${BASH_REMATCH[1]}"
+            elif [[ -n "$CURRENT_REPO" && "$line" =~ tag:[[:space:]]*[\"\']?([^\"\'[:space:]]+)[\"\']? ]]; then
+              TAG="${BASH_REMATCH[1]}"
+              scan_ref "${CURRENT_REPO}:${TAG}"
+              CURRENT_REPO=""
+            fi
+          done < <(echo "$DIFF" | grep '^\+')
 
           if [ "$SCANNED" -eq 0 ]; then
             echo "No image changes detected in YAML diff"
             exit 0
           fi
 
-          echo "=== Scanned $SCANNED image(s) ==="
+          echo "=== Scanned $SCANNED unique image(s) ==="
           exit $FAILED
