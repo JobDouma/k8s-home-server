@@ -11,7 +11,7 @@ spec:
     branch: main
   secretRef:
     name: flux-system
-  url: https://github.com/JobDouma/k8s-home-server.git
+  url: ssh://git@github.com/JobDouma/k8s-home-server
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
