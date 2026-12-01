@@ -59,12 +59,13 @@ spec:
       name: traefik
     service:
       enabled: true
-      type: LoadBalancer
+      # <-- removed top-level "type"
       labels:
         io.cilium/lb-pool: traefik
       annotations:
         lbipam.cilium.io/ips: "10.10.10.100"
       spec:
+        type: LoadBalancer               # <-- moved under spec
         externalTrafficPolicy: Cluster
         allocateLoadBalancerNodePorts: false
     ports:
