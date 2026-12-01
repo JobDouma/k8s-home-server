@@ -2,7 +2,7 @@ name: authentik
 
 services:
   authentik-server:
-    image: ghcr.io/goauthentik/server:2026.8.1@sha256:9d605ed569ff9f39146be39da93714b2acf19072acc4ab0f0e2f2d81be88cdce
+    image: ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7
     container_name: authentik-server
     restart: unless-stopped
     command: server
@@ -39,7 +39,7 @@ services:
     mem_reservation: 256m
 
   authentik-worker:
-    image: ghcr.io/goauthentik/server:2026.8.1@sha256:9d605ed569ff9f39146be39da93714b2acf19072acc4ab0f0e2f2d81be88cdce
+    image: ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7
     container_name: authentik-worker
     restart: unless-stopped
     command: worker
@@ -67,7 +67,7 @@ services:
     mem_reservation: 512m
 
   postgres:
-    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     container_name: authentik-postgres
     restart: unless-stopped
     environment:
@@ -85,7 +85,7 @@ services:
     mem_reservation: 128m
 
   redis:
-    image: redis:alpine@sha256:becdda6c7f4b3fb42e42fd7f120bbf5c54c4caaaf16f26da24e4563d2c1f0576
+    image: redis:alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     container_name: authentik-redis
     restart: unless-stopped
     command: redis-server --appendonly yes
