@@ -7,4 +7,3 @@ resources:
   - metrics-server
   - local-path-storage
   - coredns
-  - migrate-notification-crd.yaml
