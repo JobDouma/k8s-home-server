@@ -140,5 +140,5 @@ variable "authentik_postgres_password" {
 variable "authentik_bootstrap_password" {
   type      = string
   sensitive = true
-  default   = ""   # leave empty for random password printed in logs
+  default   = "" # leave empty for random password printed in logs
 }

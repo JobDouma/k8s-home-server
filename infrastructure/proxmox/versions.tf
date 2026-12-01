@@ -32,7 +32,7 @@ provider "proxmox" {
 
   ssh {
     private_key = file("~/.ssh/id_ed25519")
-    username = "root"
+    username    = "root"
   }
 }
 

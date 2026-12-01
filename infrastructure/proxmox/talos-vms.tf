@@ -23,9 +23,9 @@ resource "proxmox_virtual_environment_vm" "talos" {
 
   agent {
     enabled = false
-    timeout = "2m"          # fail fast; the warning is non-fatal
+    timeout = "2m" # fail fast; the warning is non-fatal
     wait_for_ip {
-      disabled = true       # skip the guest-agent IP poll entirely
+      disabled = true # skip the guest-agent IP poll entirely
     }
   }
   cpu {

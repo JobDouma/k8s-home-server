@@ -9,7 +9,7 @@ resource "talos_machine_secrets" "this" {
 locals {
   cluster_endpoint = var.cluster_vip != null ? (
     "https://${var.cluster_vip}:6443"
-  ) : (
+    ) : (
     "https://${local.talos_nodes[local.bootstrap_node].ip}:6443"
   )
 
