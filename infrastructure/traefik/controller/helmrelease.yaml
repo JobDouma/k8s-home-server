@@ -29,67 +29,92 @@ spec:
       limits:
         cpu: 500m
         memory: 512Mi
+
     deployment:
       replicas: 2
       revisionHistoryLimit: 2
+
     affinity:
       podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
-        - weight: 100
-          podAffinityTerm:
-            labelSelector:
-              matchLabels:
-                app.kubernetes.io/name: traefik
-            topologyKey: kubernetes.io/hostname
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: traefik
+              topologyKey: kubernetes.io/hostname
+
     tolerations:
-    - key: node-role.kubernetes.io/control-plane
-      operator: Exists
-      effect: NoSchedule
-    - key: node.kubernetes.io/not-ready
-      operator: Exists
-      effect: NoExecute
-      tolerationSeconds: 60
-    - key: node.kubernetes.io/unreachable
-      operator: Exists
-      effect: NoExecute
-      tolerationSeconds: 60
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      - key: node.kubernetes.io/not-ready
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 60
+      - key: node.kubernetes.io/unreachable
+        operator: Exists
+        effect: NoExecute
+        tolerationSeconds: 60
+
     ingressClass:
       enabled: true
       isDefaultClass: true
       name: traefik
+
     service:
       enabled: true
-      # <-- removed top-level "type"
       labels:
         io.cilium/lb-pool: traefik
       annotations:
         lbipam.cilium.io/ips: "10.10.10.100"
       spec:
-        type: LoadBalancer               # <-- moved under spec
+        type: LoadBalancer
         externalTrafficPolicy: Cluster
         allocateLoadBalancerNodePorts: false
+
     ports:
       web:
-        port: 80
+        port: 8000                    # container port
         protocol: TCP
         expose:
-          enabled: true
-          port: 80
+          default: true
+        exposedPort: 80               # Service / external port
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true
+        forwardedHeaders:
+          insecure: true
+
       websecure:
-        port: 443
+        port: 8443
         protocol: TCP
         expose:
-          enabled: true
-          port: 443
+          default: true
+        exposedPort: 443
+        forwardedHeaders:
+          insecure: true
+        transport:
+          respondingTimeouts:
+            readTimeout: 0
+            writeTimeout: 0
+            idleTimeout: 300s
+
       metrics:
         port: 9100
         protocol: TCP
         expose:
           default: true
+        exposedPort: 9100
+
     metrics:
       prometheus:
         enabled: true
         entryPoint: metrics
+
     providers:
       kubernetesIngress:
         enabled: true
@@ -99,17 +124,16 @@ spec:
         allowCrossNamespace: true
         allowExternalNameServices: true
         namespaces: []
+
     rbac:
-      enabled: false
-    additionalArguments:
-    - --api.dashboard=true
-    - --api=true
-    - --entrypoints.web.forwardedHeaders.insecure=true
-    - --entrypoints.websecure.forwardedHeaders.insecure=true
-    - --entrypoints.web.http.redirections.entrypoint.to=websecure
-    - --entrypoints.web.http.redirections.entrypoint.scheme=https
-    - --entrypoints.web.http.redirections.entrypoint.permanent=true
-    - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0
-    - --entrypoints.websecure.transport.respondingTimeouts.writeTimeout=0
-    - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=300s
-    - --serversTransport.forwardingTimeouts.responseHeaderTimeout=0
+      enabled: true                   # recommended (see note above)
+
+    api:
+      dashboard: true
+
+    serversTransport:
+      forwardingTimeouts:
+        responseHeaderTimeout: 0
+
+    # Keep only the flags that have no structured equivalent (or that you prefer as CLI)
+    additionalArguments: []
