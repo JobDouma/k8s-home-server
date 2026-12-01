@@ -5,4 +5,3 @@ resources:
   - configmap.yaml
   - cronjob.yaml
   - secret.yaml
-  - sonarr-language-rescan-job.yaml
