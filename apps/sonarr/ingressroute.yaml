@@ -7,8 +7,18 @@ spec:
   entryPoints:
     - websecure
   routes:
+    # Authentik outpost endpoints
+    - match: Host(`sonarr.lan`) && PathPrefix(`/outpost.goauthentik.io/`)
+      kind: Rule
+      priority: 100
+      services:
+        - name: authentik-outpost
+          port: 9000
+
+    # Normal Sonarr traffic
     - match: Host(`sonarr.lan`)
       kind: Rule
+      priority: 10
       middlewares:
         - name: traefik-chain
           namespace: networking
