@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+version: 1
+metadata:
+  name: "qBittorrent Forward Auth"
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+
+entries:
+  - model: authentik_providers_proxy.proxyprovider
+    id: qbittorrent-provider
+    state: present
+    identifiers:
+      name: qbittorrent-provider
+    attrs:
+      name: qbittorrent-provider
+      mode: forward_single
+      external_host: "https://qbittorrent.lan"
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+
+  - model: authentik_core.application
+    id: qbittorrent-app
+    state: present
+    identifiers:
+      slug: qbittorrent
+    attrs:
+      name: qBittorrent
+      provider: !Find [authentik_providers_proxy.proxyprovider, [name, qbittorrent-provider]]
+      meta_launch_url: "https://qbittorrent.lan"

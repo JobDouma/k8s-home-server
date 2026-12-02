@@ -27,11 +27,3 @@ entries:
       name: Dashy
       provider: !Find [authentik_providers_proxy.proxyprovider, [name, dashy-provider]]
       meta_launch_url: "https://dashy.lan"
-
-  - model: authentik_outposts.outpost
-    state: present
-    identifiers:
-      name: "authentik Embedded Outpost"
-    attrs:
-      providers:
-        - !Find [authentik_providers_proxy.proxyprovider, [name, dashy-provider]]

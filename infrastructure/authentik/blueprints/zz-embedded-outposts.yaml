@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+version: 1
+metadata:
+  name: "Embedded Outpost Providers"
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+
+entries:
+  - model: authentik_outposts.outpost
+    state: present
+    identifiers:
+      name: "authentik Embedded Outpost"
+    attrs:
+      providers:
+        - !Find [authentik_providers_proxy.proxyprovider, [name, dashy-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, qbittorrent-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, blocky-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, radarr-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, sonarr-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, prowlarr-provider]]
