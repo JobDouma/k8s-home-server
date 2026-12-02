@@ -1,3 +1,4 @@
 .env
 vm/.env
+vm/.env.local
 *.log
