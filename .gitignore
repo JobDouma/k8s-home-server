@@ -17,3 +17,19 @@ homelab-ca.crt
 !*.sops.yaml
 !**/*.sops.yamlinfrastructure/omni/cluster-template.yaml
 !docs/homelab-ca.crt
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# MkDocs
+site/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# MkDocs
+site/
