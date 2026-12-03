@@ -161,8 +161,3 @@ data:
             description: Identity Provider
             icon: fas fa-user-lock
             url: https://auth.lan
-
-          # - title: Falco
-          #   description: Runtime Security & Threat Detection
-          #   icon: fas fa-shield-alt
-          #   url: https://falco.lan
