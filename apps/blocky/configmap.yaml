@@ -126,4 +126,4 @@ data:
         opnsense.lan: 10.10.10.1
         switch.lan: 10.10.10.3
         omada.lan: 10.10.10.6
-        auth.lan: 10.10.10.40
+        auth.lan: 10.10.10.100
