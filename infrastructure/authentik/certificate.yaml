@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: auth-lan
+  namespace: networking
+spec:
+  secretName: auth-lan-tls
+  dnsNames:
+    - auth.lan
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: homelab-ca
+    kind: ClusterIssuer

@@ -1,16 +1,21 @@
-# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
 version: 1
 metadata:
-  name: "Embedded Outpost Providers"
+  name: "Embedded outpost wiring"
   labels:
     blueprints.goauthentik.io/instantiate: "true"
 
 entries:
   - model: authentik_outposts.outpost
+    id: embedded-outpost
     state: present
     identifiers:
-      name: "authentik Embedded Outpost"
+      managed: goauthentik.io/outposts/embedded
     attrs:
+      name: authentik Embedded Outpost
+      config:
+        authentik_host: "http://auth.lan"
+        authentik_host_browser: "http://auth.lan"
+        authentik_host_insecure: false
       providers:
         - !Find [authentik_providers_proxy.proxyprovider, [name, dashy-provider]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, qbittorrent-provider]]

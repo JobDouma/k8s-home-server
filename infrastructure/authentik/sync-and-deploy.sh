@@ -27,11 +27,12 @@ rsync -az --delete \
   -e "$RSYNC_SSH" \
   "$SCRIPT_DIR/blueprints/" "$VM_USER@$VM_HOST:$VM_DIR/blueprints/"
 
-echo "==> Syncing vm/ (excluding .env)"
+echo "==> Syncing vm/ (excluding .env and blueprints)"
 rsync -az --delete \
   --exclude='.env' \
   --exclude='.env.example' \
   --exclude='*.log' \
+  --exclude='/blueprints/' \
   -e "$RSYNC_SSH" \
   "$SCRIPT_DIR/vm/" "$VM_USER@$VM_HOST:$VM_DIR/"
 
