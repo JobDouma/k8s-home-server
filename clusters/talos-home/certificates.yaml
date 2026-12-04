@@ -1,10 +1,10 @@
+
 # clusters/talos-home/certificates.yaml
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: certificates
   namespace: flux-system
-# certificates.yaml: add wait so the ClusterIssuer is Ready before anything uses it
 spec:
   interval: 10m
   path: ./infrastructure/certificates
