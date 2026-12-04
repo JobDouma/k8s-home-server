@@ -13,8 +13,8 @@ entries:
     attrs:
       name: authentik Embedded Outpost
       config:
-        authentik_host: "http://auth.lan"
-        authentik_host_browser: "http://auth.lan"
+        authentik_host: "https://auth.lan"
+        authentik_host_browser: "https://auth.lan"
         authentik_host_insecure: false
       providers:
         - !Find [authentik_providers_proxy.proxyprovider, [name, dashy-provider]]
