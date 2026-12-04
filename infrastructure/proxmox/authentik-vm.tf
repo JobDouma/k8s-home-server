@@ -97,7 +97,7 @@ resource "proxmox_virtual_environment_vm" "authentik" {
   }
 
   memory {
-    dedicated = 4096
+    dedicated = 8192
   }
 
   disk {
@@ -136,7 +136,7 @@ resource "proxmox_virtual_environment_vm" "authentik" {
   serial_device {}
 
   lifecycle {
-    prevent_destroy = false
+    prevent_destroy = true
     ignore_changes = [
       disk[0].import_from,
     ]
