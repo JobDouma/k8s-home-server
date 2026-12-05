@@ -2,7 +2,7 @@ name: authentik
 
 services:
   authentik-server:
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.0
     container_name: authentik-server
     restart: unless-stopped
     command: server
@@ -38,7 +38,7 @@ services:
     mem_reservation: 256m
 
   authentik-worker:
-    image: ghcr.io/goauthentik/server:2026.8.7
+    image: ghcr.io/goauthentik/server:2026.11.0
     container_name: authentik-worker
     restart: unless-stopped
     command: worker
