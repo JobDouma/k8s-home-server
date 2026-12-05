@@ -41,7 +41,7 @@ spec:
     image:
       repository: renovatebot/renovate
       registry: ghcr.io
-      tag: "45.6.4@sha256:552077ba188ea9baaf4dd6f962cb04cd334f12e55dad653369f402a400040985"
+      tag: "45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726"
 
     resources:
       requests:
