@@ -1,3 +1,4 @@
+
 name: Security Scan
 
 on:
@@ -8,16 +9,22 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: read
+
 jobs:
   scan-repo:
     name: SBOM + CVE scan (repo)
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       packages: read
       security-events: write
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -26,7 +33,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate SBOM from repo
+      - name: Generate SBOM from repository
         uses: anchore/sbom-action@v0
         with:
           path: .
@@ -35,95 +42,251 @@ jobs:
 
       - name: Install Grype
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+          set -euo pipefail
+
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh \
+            | sh -s -- -b /usr/local/bin
+
           grype db update
 
       - name: Scan SBOM with Grype
+        id: grype-scan
+        continue-on-error: true
         run: |
+          set -uo pipefail
+
           grype sbom:repo-sbom.spdx.json \
             --fail-on high \
             --output sarif \
-            > results.sarif || true
+            > results.sarif
 
-      - name: Upload scan results to GitHub Security tab
+      - name: Upload scan results to GitHub Security
         uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && hashFiles('results.sarif') != ''
         with:
           sarif_file: results.sarif
+
+      - name: Enforce repository scan result
+        if: always() && steps.grype-scan.outcome == 'failure'
+        run: |
+          echo "::error::Repository vulnerability scan failed."
+          exit 1
 
   scan-upstream-images:
     name: Scan upstream image changes
     runs-on: ubuntu-latest
+
     if: github.event_name == 'pull_request'
+
     permissions:
       contents: read
       pull-requests: read
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Install Grype
+      - name: Install dependencies
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+          set -euo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip
+
+          python3 -m pip install --break-system-packages PyYAML
+
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh \
+            | sh -s -- -b /usr/local/bin
+
           grype db update
 
       - name: Extract and scan changed images
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
         run: |
           set -euo pipefail
-          echo "=== Detecting changed image references in PR ==="
 
-          DIFF=$(git diff origin/main...HEAD -- '*.yaml' '*.yml' || true)
+          echo "=========================================="
+          echo " Detecting changed image references"
+          echo "=========================================="
 
-          if [ -z "$DIFF" ]; then
-            echo "No YAML files changed, skipping image scan"
+          # Find changed YAML files in the pull request.
+          mapfile -t CHANGED_YAML < <(
+            git diff \
+              --diff-filter=ACMRT \
+              --name-only \
+              "${BASE_SHA}...${HEAD_SHA}" \
+              -- '*.yaml' '*.yml'
+          )
+
+          if [ "${#CHANGED_YAML[@]}" -eq 0 ]; then
+            echo "No YAML files changed. Skipping image scan."
             exit 0
+          fi
+
+          echo "Changed YAML files:"
+          printf ' - %s\n' "${CHANGED_YAML[@]}"
+
+          # Parse YAML structurally instead of relying on grep.
+          # Supports:
+          #
+          # image: nginx:1.27
+          #
+          # image:
+          #   repository: nginx
+          #   tag: "1.27"
+          #
+          # image:
+          #   repository: nginx
+          #   digest: sha256:...
+          #
+          # repository: nginx
+          # tag: "1.27"
+
+          python3 - "${CHANGED_YAML[@]}" > images.txt <<'PYTHON'
+          import sys
+          import yaml
+
+          images = set()
+
+          def extract(node):
+              if isinstance(node, dict):
+
+                  # Full image reference.
+                  image = node.get("image")
+
+                  if isinstance(image, str):
+                      image = image.strip()
+                      if image and not image.startswith("{{"):
+                          images.add(image)
+
+                  # Repository + tag/digest combination.
+                  repository = node.get("repository")
+                  tag = node.get("tag")
+                  digest = node.get("digest")
+
+                  if isinstance(repository, str) and repository.strip():
+                      ref = repository.strip()
+
+                      if isinstance(tag, (str, int)) and str(tag).strip():
+                          ref += ":" + str(tag).strip()
+
+                      if isinstance(digest, str) and digest.strip():
+                          digest = digest.strip()
+                          if not digest.startswith("@"):
+                              digest = "@" + digest
+                          ref += digest
+
+                      if tag is not None or digest is not None:
+                          images.add(ref)
+
+                  # Recursively inspect nested YAML structures.
+                  for value in node.values():
+                      extract(value)
+
+              elif isinstance(node, list):
+                  for value in node:
+                      extract(value)
+
+          for filename in sys.argv[1:]:
+              try:
+                  with open(filename, encoding="utf-8") as f:
+                      for document in yaml.safe_load_all(f):
+                          extract(document)
+
+              except yaml.YAMLError as exc:
+                  print(
+                      f"WARNING: Could not parse {filename}: {exc}",
+                      file=sys.stderr
+                  )
+
+              except OSError as exc:
+                  print(
+                      f"WARNING: Could not read {filename}: {exc}",
+                      file=sys.stderr
+                  )
+
+          for image in sorted(images):
+              print(image)
+          PYTHON
+
+          mapfile -t IMAGES < images.txt
+
+          if [ "${#IMAGES[@]}" -eq 0 ]; then
+            echo "No image references detected in changed YAML files."
+            exit 0
+          fi
+
+          echo
+          echo "=========================================="
+          echo " Images detected: ${#IMAGES[@]}"
+          echo "=========================================="
+
+          printf ' - %s\n' "${IMAGES[@]}"
+
+          # Use Grype configuration only if it exists.
+          GRYPE_ARGS=()
+
+          if [ -f ".grype.yaml" ]; then
+            echo
+            echo "Using repository .grype.yaml configuration."
+            GRYPE_ARGS+=(--config .grype.yaml)
+          else
+            echo
+            echo "No .grype.yaml found. Using Grype defaults."
           fi
 
           FAILED=0
           SCANNED=0
-          declare -A SEEN
+          PASSED=0
 
-          scan_ref() {
-            local ref="$1"
-            if [[ -n "${SEEN[$ref]:-}" ]]; then
-              return
-            fi
-            SEEN[$ref]=1
-            echo "  Scanning: $ref"
-            # --fail-on critical + optional .grype.yaml support
-            if ! grype "$ref" --fail-on critical --config .grype.yaml --output table 2>/dev/null; then
-              # fallback if no .grype.yaml exists
-              if ! grype "$ref" --fail-on critical --output table; then
-                FAILED=1
-              fi
-            fi
-            SCANNED=$((SCANNED + 1))
+          echo
+          echo "=========================================="
+          echo " Starting vulnerability scans"
+          echo "=========================================="
+
+          for IMAGE in "${IMAGES[@]}"; do
             echo
-          }
+            echo "------------------------------------------"
+            echo "Scanning: ${IMAGE}"
+            echo "------------------------------------------"
 
-          # 1. Inline image: references
-          while IFS= read -r ref; do
-            [[ -z "$ref" ]] && continue
-            scan_ref "$ref"
-          done < <(echo "$DIFF" | grep '^\+' | grep -oP '(?<=image:\s{0,20})[\w.\-/:@]+' | grep ':' || true)
+            SCANNED=$((SCANNED + 1))
 
-          # 2. repository: + tag: pairs (context-aware)
-          CURRENT_REPO=""
-          while IFS= read -r line; do
-            if [[ "$line" =~ repository:[[:space:]]*([a-zA-Z0-9._/-]+) ]]; then
-              CURRENT_REPO="${BASH_REMATCH[1]}"
-            elif [[ -n "$CURRENT_REPO" && "$line" =~ tag:[[:space:]]*[\"\']?([^\"\'[:space:]]+)[\"\']? ]]; then
-              TAG="${BASH_REMATCH[1]}"
-              scan_ref "${CURRENT_REPO}:${TAG}"
-              CURRENT_REPO=""
+            # Do not stop scanning when an image fails.
+            if grype "${IMAGE}" \
+              "${GRYPE_ARGS[@]}" \
+              --fail-on critical \
+              --output table; then
+
+              echo "::notice title=Image scan passed::${IMAGE}"
+              PASSED=$((PASSED + 1))
+
+            else
+              RESULT=$?
+
+              echo "::error title=Image scan failed::${IMAGE} (exit code: ${RESULT})"
+
+              FAILED=$((FAILED + 1))
             fi
-          done < <(echo "$DIFF" | grep '^\+')
+          done
 
-          if [ "$SCANNED" -eq 0 ]; then
-            echo "No image changes detected in YAML diff"
-            exit 0
+          echo
+          echo "=========================================="
+          echo " IMAGE SCAN SUMMARY"
+          echo "=========================================="
+          echo "Total scanned: ${SCANNED}"
+          echo "Passed:        ${PASSED}"
+          echo "Failed:        ${FAILED}"
+          echo "=========================================="
+
+          if [ "${FAILED}" -gt 0 ]; then
+            echo "::error::${FAILED} image(s) failed the vulnerability scan."
+            exit 1
           fi
 
-          echo "=== Scanned $SCANNED unique image(s) ==="
-          exit $FAILED
+          echo "All changed images passed the vulnerability scan."
