@@ -31,6 +31,10 @@ spec:
     k8sServiceHost: localhost
     k8sServicePort: 7445                  # KubePrism
     kubeProxyReplacement: true
+    
+    # REQUIRED for Tailscale Connector / subnet-router compatibility
+    socketLB:
+      hostNamespaceOnly: true
 
     # Network interface (adjust if your interface is different)
     devices: ens18
