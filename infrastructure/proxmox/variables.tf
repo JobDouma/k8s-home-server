@@ -85,7 +85,7 @@ variable "flux_path" {
 variable "flux_version" {
   description = "Flux version to install"
   type        = string
-  default     = "v2.4.0"
+  default     = "v2.10.1"
 }
 
 # ── SOPS age key ──────────────────────────────────────────────
@@ -141,4 +141,11 @@ variable "authentik_bootstrap_password" {
   type      = string
   sensitive = true
   default   = "" # leave empty for random password printed in logs
+}
+
+# ── Home Assistant VM ─────────────────────────────────────
+variable "haos_version" {
+  description = "Home Assistant OS release (e.g. '13.2'). See https://github.com/home-assistant/operating-system/releases"
+  type        = string
+  default     = "18.4" # ← bump to the latest stable release
 }
