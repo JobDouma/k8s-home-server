@@ -10,3 +10,5 @@ resources:
   - namespace.yaml
   - redis.yaml
   - authentik-service.yaml
+  - blocky-tailscale-service.yaml
+
