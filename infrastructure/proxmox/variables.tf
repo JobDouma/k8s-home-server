@@ -54,52 +54,6 @@ variable "vm_revision" {
   default     = 2
 }
 
-# ── Flux bootstrap ──────────────────────────────────────────────
-
-variable "github_token" {
-  description = "GitHub PAT with repo:read+write scope for Flux bootstrap"
-  type        = string
-  sensitive   = true
-}
-
-variable "github_owner" {
-  description = "GitHub user or organisation"
-  type        = string
-  default     = "JobDouma"
-}
-
-variable "github_repo" {
-  description = "GitHub repository name"
-  type        = string
-  default     = "k8s-home-server"
-}
-
-variable "github_branch" {
-  description = "Branch Flux syncs from"
-  type        = string
-  default     = "main"
-}
-
-variable "flux_path" {
-  description = "Path inside the git repo where Flux cluster config lives"
-  type        = string
-  default     = "clusters/talos-home"
-}
-
-variable "flux_version" {
-  description = "Flux version to install"
-  type        = string
-  default     = "v2.10.1"
-}
-
-# ── SOPS age key ──────────────────────────────────────────────
-
-variable "sops_age_key_file" {
-  description = "Path to the SOPS age private key file used by Flux to decrypt secrets. Supports ~ expansion."
-  type        = string
-  default     = "~/.config/sops/age/keys.txt"
-}
-
 # ── Authentik VM ──────────────────────────────────────────────
 variable "authentik_vm_ip" {
   description = "Static IP of the Authentik VM on pve-lenovo."

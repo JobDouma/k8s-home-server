@@ -75,7 +75,7 @@ resource "proxmox_virtual_environment_vm" "talos" {
   ]
 
   lifecycle {
-    prevent_destroy      = false
+    prevent_destroy      = true
     replace_triggered_by = [terraform_data.vm_revision]
     ignore_changes       = [agent[0].enabled]
   }
