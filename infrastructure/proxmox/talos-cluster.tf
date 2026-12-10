@@ -15,7 +15,7 @@ locals {
 
   talos_node_patches = {
     for k, v in local.talos_nodes : k => [
-      # 1. Static IP / route (existing)
+      # 1. Static IP / route
       yamlencode({
         machine = {
           network = {
@@ -35,7 +35,7 @@ locals {
         }
       }),
 
-      # 2. Hostname (existing)
+      # 2. Hostname
       yamlencode({
         apiVersion = "v1alpha1"
         kind       = "HostnameConfig"
@@ -43,29 +43,44 @@ locals {
         auto       = "off"
       }),
 
-      # 3. Remove the control-plane NoSchedule taint
+      # 3. Remove control-plane NoSchedule taint
       yamlencode({
         apiVersion = "v1alpha1"
         kind       = "KubeNodeConfig"
         taints = {
-          "node-role.kubernetes.io/control-plane" = {
-            "$patch" = "delete"
-          }
+          "node-role.kubernetes.io/control-plane" = { "$patch" = "delete" }
         }
       }),
 
-      # 4a. Remove the default Flannel CNI (Cilium owns networking)
+      # 4a. Drop Flannel
       yamlencode({
         apiVersion = "v1alpha1"
         kind       = "KubeFlannelCNIConfig"
         "$patch"   = "delete"
       }),
 
-      # 4b. Disable kube-proxy (Cilium replaces it)
+      # 4b. Disable kube-proxy
       yamlencode({
         apiVersion = "v1alpha1"
         kind       = "KubeProxyConfig"
         enabled    = false
+      }),
+
+      # 5. Longhorn dedicated disk — UserVolumeConfig ONLY.
+      #    Do NOT add machine.kubelet.extraMounts (Talos 1.14 rejects it).
+      #    Talos automatically exposes /var/mnt/longhorn to the kubelet.
+      yamlencode({
+        apiVersion = "v1alpha1"
+        kind       = "UserVolumeConfig"
+        name       = "longhorn"
+        provisioning = {
+          diskSelector = {
+            match = "!system_disk && disk.size < 60u * GiB"
+          }
+          minSize : "10GiB"
+          maxSize : "50GiB"
+          grow : false
+        }
       }),
     ]
   }

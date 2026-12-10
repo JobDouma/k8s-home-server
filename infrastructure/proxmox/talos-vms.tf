@@ -46,6 +46,16 @@ resource "proxmox_virtual_environment_vm" "talos" {
     file_format  = "raw"
   }
 
+  # Longhorn dedicated data disk
+  disk {
+    datastore_id = var.vm_datastore_id
+    interface    = "scsi1"
+    size         = 50
+    iothread     = true
+    discard      = "on"
+    file_format  = "raw"
+  }
+
   cdrom {
     file_id   = local.talos_iso_file_ids[each.value.proxmox_node]
     interface = "ide2"

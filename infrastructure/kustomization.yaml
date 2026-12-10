@@ -8,6 +8,7 @@ resources:
   - cilium/controller
   - cilium/config
   - coredns
+  - longhorn
   - metrics-server
   - storage
   - local-path-storage

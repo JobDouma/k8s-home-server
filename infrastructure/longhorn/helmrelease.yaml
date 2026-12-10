@@ -21,11 +21,11 @@ spec:
       retries: 3
   values:
     defaultSettings:
+      defaultDataPath: /var/mnt/longhorn     # ← required for UserVolumeConfig
       defaultReplicaCount: 2
-      defaultDataLocality: best-effort
-      storageMinimalAvailablePercentage: 15
+      storageReservedPercentageForDefaultDisk: 15
     persistence:
-      defaultClass: false # Do not make Longhorn the cluster default
+      defaultClass: false
       defaultClassReplicaCount: 2
     ingress:
       enabled: false # UI is for debugging; not exposed via Ingress by default

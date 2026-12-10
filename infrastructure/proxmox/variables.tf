@@ -29,8 +29,12 @@ variable "talos_version" {
 }
 
 variable "talos_extensions" {
-  type    = list(string)
-  default = ["siderolabs/qemu-guest-agent"]
+  type = list(string)
+  default = [
+    "siderolabs/qemu-guest-agent",
+    "siderolabs/iscsi-tools",
+    "siderolabs/util-linux-tools",
+  ]
 }
 
 variable "cluster_vip" {
@@ -47,7 +51,7 @@ variable "network_gateway" {
 variable "vm_revision" {
   description = "Bump this to force full recreation of every Talos VM, machine and agent step."
   type        = number
-  default     = 1
+  default     = 2
 }
 
 # ── Flux bootstrap ──────────────────────────────────────────────
@@ -149,3 +153,27 @@ variable "haos_version" {
   type        = string
   default     = "18.4" # ← bump to the latest stable release
 }
+
+# ── Talos control-plane upgrade safety ─────────────────────
+
+# variable "talos_drain_on_upgrade" {
+#   description = "Cordon and drain the node before an OS upgrade. Keep false during initial creation or rebuilds. Flip to true for day-2 OS upgrades on a healthy cluster."
+#   type        = bool
+#   default     = false
+# }
+
+# variable "talos_os_upgrade_enabled" {
+#   description = <<-EOT
+#     Safety gate for declarative Talos OS upgrades.
+#     When false (default), the installer image is ignored on the talos_machine
+#     resources, so bumping var.talos_version will NOT roll the control plane.
+#     To perform an OS upgrade:
+#       1. set talos_os_upgrade_enabled = true
+#       2. set talos_drain_on_upgrade   = true
+#       3. bump var.talos_version
+#       4. tofu apply -parallelism=1
+#       5. set both flags back to false
+#   EOT
+#   type        = bool
+#   default     = false
+# }
