@@ -5,3 +5,5 @@ resources:
   - certificate.yaml
   - middlewares.yaml
   - ingressroute.yaml
+  - authentik-ingressroute.yaml
+  - authentik-service.yaml
