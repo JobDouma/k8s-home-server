@@ -23,6 +23,8 @@ spec:
   values:
     controllers:
       prowlarr:
+        strategy:
+          type: Recreate
         pod:
           securityContext:
             fsGroup: 1000

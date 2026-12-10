@@ -26,6 +26,8 @@ spec:
       data: {}
     controllers:
       radarr:
+        strategy:
+          type: Recreate
         pod:
           securityContext:
             runAsNonRoot: true

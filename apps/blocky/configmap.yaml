@@ -115,11 +115,7 @@ data:
         traefik.lan: 10.10.10.100
         blocky.lan: 10.10.10.100
         freshrss.lan: 10.10.10.100
-        falco.lan: 10.10.10.100
-        gotify.lan: 10.10.10.100
         immich.lan: 10.10.10.100
-        uptime-kuma.lan: 10.10.10.100
-        argus.lan: 10.10.10.100
         cilium.lan: 10.10.10.100
         # Direct infrastructure
         truenas.lan: 10.10.10.10
