@@ -283,7 +283,7 @@ spec:
       library:
         enabled: true
         type: persistentVolumeClaim
-        storageClass: truenas-nfs
+        storageClass: truenas-nfs        # unchanged - large media stays on NFS
         accessMode: ReadWriteMany
         size: 500Gi
         advancedMounts:
@@ -293,7 +293,7 @@ spec:
       ml-cache:
         enabled: true
         type: persistentVolumeClaim
-        storageClass: local-path
+        storageClass: local-path         # unchanged - rebuildable cache
         accessMode: ReadWriteOnce
         size: 10Gi
         advancedMounts:
@@ -303,7 +303,7 @@ spec:
       postgres-data:
         enabled: true
         type: persistentVolumeClaim
-        storageClass: local-path
+        storageClass: longhorn           # <-- THE ONLY CHANGE
         accessMode: ReadWriteOnce
         size: 10Gi
         advancedMounts:
