@@ -6,6 +6,12 @@ metadata:
 spec:
   interval: 15m
   timeout: 20m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   dependsOn:
     - name: joplin-postgres
       namespace: joplin

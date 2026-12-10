@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - secret.yaml
   - certificate.yaml
+  - pvc.yaml
   - hr-postgres.yaml
   - hr-joplin-server.yaml
   - ingressroute.yaml
