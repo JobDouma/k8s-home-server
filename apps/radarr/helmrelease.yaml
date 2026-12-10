@@ -45,9 +45,9 @@ spec:
               PGID: 1000
               UMASK: 2
             ports:
-            - name: http
-              containerPort: 7878
-            securityContext:                           # <-- ADDED
+              - name: http
+                containerPort: 7878
+            securityContext:
               runAsUser: 1000
               runAsGroup: 1000
             resources:
@@ -89,12 +89,12 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: radarr-config
+        existingClaim: radarr-config      # <-- points to pvc.yaml (Longhorn)
         globalMounts:
-        - path: /config
+          - path: /config
       media:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: media
+        existingClaim: media              # <-- unchanged, TrueNAS NFS
         globalMounts:
-        - path: /media
+          - path: /media

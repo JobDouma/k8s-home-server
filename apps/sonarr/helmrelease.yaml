@@ -21,11 +21,15 @@ spec:
         name: bjw-s
         namespace: flux-system
   values:
+    config:
+      enabled: true
+      data: {}
     controllers:
       sonarr:
         strategy: Recreate
         pod:
           securityContext:
+            runAsNonRoot: true
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
             seccompProfile:
@@ -41,11 +45,11 @@ spec:
               PGID: 1000
               UMASK: 2
             ports:
-            - name: http
-              containerPort: 8989
-              protocol: TCP
+              - name: http
+                containerPort: 8989
             securityContext:
-              allowPrivilegeEscalation: false
+              runAsUser: 1000
+              runAsGroup: 1000
             resources:
               requests:
                 cpu: 50m
@@ -57,19 +61,21 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  tcpSocket:
+                  httpGet:
+                    path: /
                     port: 8989
-                  initialDelaySeconds: 15
+                  initialDelaySeconds: 60
                   periodSeconds: 10
-                  failureThreshold: 3
+                  failureThreshold: 6
               liveness:
                 enabled: true
                 custom: true
                 spec:
-                  tcpSocket:
+                  httpGet:
+                    path: /
                     port: 8989
-                  initialDelaySeconds: 30
-                  periodSeconds: 10
+                  initialDelaySeconds: 60
+                  periodSeconds: 30
                   failureThreshold: 5
     service:
       app:
@@ -83,12 +89,12 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: sonarr-config
+        existingClaim: sonarr-config      # <-- Longhorn
         globalMounts:
-        - path: /config
+          - path: /config
       media:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: media
+        existingClaim: media              # <-- TrueNAS NFS
         globalMounts:
-        - path: /media
+          - path: /media

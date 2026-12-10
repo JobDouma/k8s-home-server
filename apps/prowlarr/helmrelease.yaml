@@ -21,11 +21,15 @@ spec:
         name: bjw-s
         namespace: flux-system
   values:
+    config:
+      enabled: true
+      data: {}
     controllers:
       prowlarr:
         strategy: Recreate
         pod:
           securityContext:
+            runAsNonRoot: true
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
             seccompProfile:
@@ -41,35 +45,37 @@ spec:
               PGID: 1000
               UMASK: 2
             ports:
-            - name: http
-              containerPort: 9696
-              protocol: TCP
+              - name: http
+                containerPort: 9696
             securityContext:
-              allowPrivilegeEscalation: false
+              runAsUser: 1000
+              runAsGroup: 1000
             resources:
               requests:
                 cpu: 50m
-                memory: 128Mi
+                memory: 256Mi
               limits:
-                memory: 512Mi
+                memory: 1Gi
             probes:
               readiness:
                 enabled: true
                 custom: true
                 spec:
-                  tcpSocket:
+                  httpGet:
+                    path: /
                     port: 9696
-                  initialDelaySeconds: 15
+                  initialDelaySeconds: 60
                   periodSeconds: 10
-                  failureThreshold: 3
+                  failureThreshold: 6
               liveness:
                 enabled: true
                 custom: true
                 spec:
-                  tcpSocket:
+                  httpGet:
+                    path: /
                     port: 9696
-                  initialDelaySeconds: 30
-                  periodSeconds: 10
+                  initialDelaySeconds: 60
+                  periodSeconds: 30
                   failureThreshold: 5
     service:
       app:
@@ -83,6 +89,6 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: prowlarr-config
+        existingClaim: prowlarr-config    # <-- Longhorn
         globalMounts:
-        - path: /config
+          - path: /config
