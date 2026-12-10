@@ -23,7 +23,7 @@ spec:
   values:
     controllers:
       main:
-        replicas: 2
+        replicas: 3
         pod:
           tolerations:
           - operator: Exists
