@@ -1,0 +1,31 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: longhorn
+  namespace: longhorn-system
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: longhorn
+      version: "1.10.x" # Pinning to a stable minor version is recommended
+      sourceRef:
+        kind: HelmRepository
+        name: longhorn
+        namespace: longhorn-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    defaultSettings:
+      defaultReplicaCount: 2
+      defaultDataLocality: best-effort
+      storageMinimalAvailablePercentage: 15
+    persistence:
+      defaultClass: false # Do not make Longhorn the cluster default
+      defaultClassReplicaCount: 2
+    ingress:
+      enabled: false # UI is for debugging; not exposed via Ingress by default
