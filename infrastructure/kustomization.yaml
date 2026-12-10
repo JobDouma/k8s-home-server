@@ -2,14 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - cert-manager
-  - certificates
-  - cilium/controller
-  - cilium/config
   - coredns
   - longhorn
   - metrics-server
   - storage
   - local-path-storage
   - traefik/controller
-  - traefik/config
