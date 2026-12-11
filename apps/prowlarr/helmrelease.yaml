@@ -49,6 +49,8 @@ spec:
                   secretKeyRef:
                     name: arr-api-keys
                     key: PROWLARR_API_KEY
+              PROWLARR__AUTH__METHOD: External
+              PROWLARR__AUTH__REQUIRED: DisabledForLocalAddresses
             ports:
               - name: http
                 containerPort: 9696

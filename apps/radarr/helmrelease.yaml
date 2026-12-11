@@ -49,6 +49,8 @@ spec:
                   secretKeyRef:
                     name: arr-api-keys
                     key: RADARR_API_KEY
+              RADARR__AUTH__METHOD: External
+              RADARR__AUTH__REQUIRED: DisabledForLocalAddresses
             ports:
               - name: http
                 containerPort: 7878
