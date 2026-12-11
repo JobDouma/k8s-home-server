@@ -193,5 +193,4 @@ spec:
         type: persistentVolumeClaim
         existingClaim: media
         globalMounts:
-          - path: /downloads
-            subPath: downloads
+          - path: /media

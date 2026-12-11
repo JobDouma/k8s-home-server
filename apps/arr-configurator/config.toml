@@ -1,9 +1,9 @@
 [qbittorrent]
 url = "http://qbittorrent.media.svc.cluster.local:8080"
-download_root = "/downloads"
+download_root = "/media/downloads"
 categories = ["sonarr", "radarr"]
 [qbittorrent.preferences]
-save_path = "/downloads"
+save_path = "/media/downloads"
 
 [prowlarr]
 url = "http://prowlarr.media.svc.cluster.local:9696"

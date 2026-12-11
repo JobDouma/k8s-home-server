@@ -120,9 +120,14 @@ def qbittorrent(cfg):
     have = c.ok("GET", "/api/v2/torrents/categories") or {}
     for cat in q["categories"]:
         path = f"{q['download_root'].rstrip('/')}/{cat}"
-        endpoint = "editCategory" if cat in have else "createCategory"
-        c.ok("POST", f"/api/v2/torrents/{endpoint}", form={"category": cat, "savePath": path})
-        log(f"  category '{cat}' ensured")
+        if cat not in have:
+            c.ok("POST", "/api/v2/torrents/createCategory", form={"category": cat, "savePath": path})
+            log(f"  category '{cat}' created")
+        elif have[cat].get("savePath") != path:
+            c.ok("POST", "/api/v2/torrents/editCategory", form={"category": cat, "savePath": path})
+            log(f"  category '{cat}' savePath updated")
+        else:
+            log(f"  category '{cat}' already correct")
 
 
 # ---------- Sonarr / Radarr ----------
