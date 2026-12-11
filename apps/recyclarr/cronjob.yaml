@@ -30,7 +30,6 @@ spec:
             - name: recyclarr
               image: ghcr.io/recyclarr/recyclarr:9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
               imagePullPolicy: IfNotPresent
-              args: ["sync"]
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:
@@ -51,8 +50,8 @@ spec:
                 - name: RADARR_APIKEY
                   valueFrom:
                     secretKeyRef:
-                      name: recyclarr-secrets
-                      key: radarr_apikey
+                      name: arr-api-keys
+                      key: RADARR_API_KEY
                 - name: SONARR_URL
                   valueFrom:
                     secretKeyRef:
@@ -61,8 +60,8 @@ spec:
                 - name: SONARR_APIKEY
                   valueFrom:
                     secretKeyRef:
-                      name: recyclarr-secrets
-                      key: sonarr_apikey
+                      name: arr-api-keys
+                      key: SONARR_API_KEY
               resources:
                 requests:
                   cpu: 50m
@@ -77,3 +76,6 @@ spec:
                   readOnly: true
                 - name: app-data
                   mountPath: /tmp/recyclarr
+              command:
+                - recyclarr
+                - sync
