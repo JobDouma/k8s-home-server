@@ -43,20 +43,14 @@ spec:
                 - name: RECYCLARR_DATA_DIR
                   value: /tmp/recyclarr
                 - name: RADARR_URL
-                  valueFrom:
-                    secretKeyRef:
-                      name: recyclarr-secrets
-                      key: radarr_url
+                  value: http://radarr.media.svc.cluster.local:7878
                 - name: RADARR_APIKEY
                   valueFrom:
                     secretKeyRef:
                       name: arr-api-keys
                       key: RADARR_API_KEY
                 - name: SONARR_URL
-                  valueFrom:
-                    secretKeyRef:
-                      name: recyclarr-secrets
-                      key: sonarr_url
+                  value: http://sonarr.media.svc.cluster.local:8989
                 - name: SONARR_APIKEY
                   valueFrom:
                     secretKeyRef:
