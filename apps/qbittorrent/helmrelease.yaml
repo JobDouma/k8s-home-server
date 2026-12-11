@@ -35,7 +35,7 @@ spec:
           seed-config:
             image:
               repository: python
-              tag: 3.14-alpine   # Renovate pins the digest
+              tag: 3.14-alpine # Renovate pins the digest
             securityContext:
               runAsUser: 1000
               runAsGroup: 1000
@@ -159,6 +159,9 @@ spec:
                 memory: 32Mi
               limits:
                 memory: 128Mi
+            securityContext:
+              runAsUser: 1000
+              runAsGroup: 1000
     service:
       main:
         controller: main
