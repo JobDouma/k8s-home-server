@@ -54,22 +54,24 @@ spec:
             args:
               - |
                 import base64, hashlib, os, pathlib
-                p = pathlib.Path("/config/qBittorrent/config/qBittorrent.conf")
-                if p.exists():
-                    print("qBittorrent.conf exists, leaving it untouched")
-                else:
-                    p.parent.mkdir(parents=True, exist_ok=True)
-                    user = os.environ["QBIT_USER"]
-                    salt = os.urandom(16)
-                    digest = hashlib.pbkdf2_hmac("sha512", os.environ["QBIT_PASS"].encode(), salt, 100000, 64)
-                    b64 = lambda x: base64.b64encode(x).decode()
-                    p.write_text(
-                        "[LegalNotice]\nAccepted=true\n\n"
-                        "[Preferences]\n"
-                        "WebUI\\Username=" + user + "\n"
-                        'WebUI\\Password_PBKDF2="@ByteArray(' + b64(salt) + ":" + b64(digest) + ')"\n'
-                    )
-                    print("seeded qBittorrent.conf")
+                user = os.environ["QBIT_USER"]
+                salt = os.urandom(16)
+                digest = hashlib.pbkdf2_hmac("sha512", os.environ["QBIT_PASS"].encode(), salt, 100000, 64)
+                b64 = lambda x: base64.b64encode(x).decode()
+                conf = (
+                    "[LegalNotice]\nAccepted=true\n\n[Preferences]\n"
+                    "WebUI\\Address=*\nWebUI\\Port=8080\nWebUI\\HostHeaderValidation=false\n"
+                    "WebUI\\Username=" + user + "\n"
+                    'WebUI\\Password_PBKDF2="@ByteArray(' + b64(salt) + ":" + b64(digest) + ')"\n'
+                )
+                for path in ("/config/qBittorrent/qBittorrent.conf", "/config/qBittorrent/config/qBittorrent.conf"):
+                    p = pathlib.Path(path)
+                    if p.exists():
+                        print(path, "exists, untouched")
+                    else:
+                        p.parent.mkdir(parents=True, exist_ok=True)
+                        p.write_text(conf)
+                        print("seeded", path)
         containers:
           main:
             image:
