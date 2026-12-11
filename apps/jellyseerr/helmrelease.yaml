@@ -42,9 +42,9 @@ spec:
               TZ: Europe/Amsterdam
               LOG_LEVEL: info
             ports:
-            - name: http
-              containerPort: 5055
-            securityContext:                           # <-- ADDED
+              - name: http
+                containerPort: 5055
+            securityContext: # <-- ADDED
               runAsUser: 1000
               runAsGroup: 1000
             resources:
@@ -74,6 +74,7 @@ spec:
                   initialDelaySeconds: 60
                   periodSeconds: 30
                   failureThreshold: 5
+        strategy: Recreate
     service:
       app:
         controller: jellyseerr
@@ -88,4 +89,4 @@ spec:
         type: persistentVolumeClaim
         existingClaim: jellyseerr-config
         globalMounts:
-        - path: /app/config
+          - path: /app/config

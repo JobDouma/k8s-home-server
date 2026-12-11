@@ -44,6 +44,11 @@ spec:
               PUID: 1000
               PGID: 1000
               UMASK: 2
+              PROWLARR__AUTH__APIKEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: arr-api-keys
+                    key: PROWLARR_API_KEY
             ports:
               - name: http
                 containerPort: 9696
@@ -89,6 +94,6 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: prowlarr-config    # <-- Longhorn
+        existingClaim: prowlarr-config # <-- Longhorn
         globalMounts:
           - path: /config

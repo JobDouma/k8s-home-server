@@ -44,6 +44,11 @@ spec:
               PUID: 1000
               PGID: 1000
               UMASK: 2
+              SONARR__AUTH__APIKEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: arr-api-keys
+                    key: SONARR_API_KEY
             ports:
               - name: http
                 containerPort: 8989
@@ -89,12 +94,12 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: sonarr-config      # <-- Longhorn
+        existingClaim: sonarr-config # <-- Longhorn
         globalMounts:
           - path: /config
       media:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: media              # <-- TrueNAS NFS
+        existingClaim: media # <-- TrueNAS NFS
         globalMounts:
           - path: /media

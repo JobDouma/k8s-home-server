@@ -44,6 +44,11 @@ spec:
               PUID: 1000
               PGID: 1000
               UMASK: 2
+              RADARR__AUTH__APIKEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: arr-api-keys
+                    key: RADARR_API_KEY
             ports:
               - name: http
                 containerPort: 7878
@@ -89,12 +94,12 @@ spec:
       config:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: radarr-config      # <-- points to pvc.yaml (Longhorn)
+        existingClaim: radarr-config # <-- points to pvc.yaml (Longhorn)
         globalMounts:
           - path: /config
       media:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: media              # <-- unchanged, TrueNAS NFS
+        existingClaim: media # <-- unchanged, TrueNAS NFS
         globalMounts:
           - path: /media
