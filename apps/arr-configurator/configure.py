@@ -195,9 +195,15 @@ def jellyseerr(cfg):
     wait_ready("Jellyseerr", c, "/api/v1/status")
     initialized = c.ok("GET", "/api/v1/settings/public").get("initialized")
     ju = urllib.parse.urlparse(cfg["jellyfin"]["url"])
-    c.ok("POST", "/api/v1/auth/jellyfin", json_body={
-        "username": user, "password": pw, "hostname": ju.hostname, "port": ju.port or 8096,
-        "useSsl": ju.scheme == "https", "urlBase": "", "email": s["admin_email"], "serverType": 2})
+    login = {"username": user, "password": pw}
+    full = {**login, "hostname": ju.hostname, "port": ju.port or 8096,
+            "useSsl": ju.scheme == "https", "urlBase": "", "email": s["admin_email"], "serverType": 2}
+    # Jellyseerr rejects a hostname once Jellyfin is configured, so on re-runs just log in
+    status, body = c.request("POST", "/api/v1/auth/jellyfin", json_body=login if initialized else full)
+    if status == 500 and "already configured" in str(body):
+        status, body = c.request("POST", "/api/v1/auth/jellyfin", json_body=login)
+    if status >= 400:
+        raise RuntimeError(f"Jellyseerr login failed: {status} {str(body)[:200]}")
     libs = c.ok("GET", "/api/v1/settings/jellyfin/library", params={"sync": "true"})
     c.ok("GET", "/api/v1/settings/jellyfin/library", params={"enable": ",".join(l["id"] for l in libs)})
     for a in cfg["arr"]:
