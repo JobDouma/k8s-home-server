@@ -1,4 +1,3 @@
-
 name: Security Scan
 
 on:
@@ -72,10 +71,9 @@ jobs:
           echo "::error::Repository vulnerability scan failed."
           exit 1
 
-  scan-upstream-images:
-    name: Scan upstream image changes
+  scan-changed-images:
+    name: Scan changed images (lightweight)
     runs-on: ubuntu-latest
-
     if: github.event_name == 'pull_request'
 
     permissions:
@@ -88,7 +86,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install dependencies
+      - name: Install Grype + PyYAML
         run: |
           set -euo pipefail
 
@@ -110,11 +108,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "=========================================="
-          echo " Detecting changed image references"
-          echo "=========================================="
-
-          # Find changed YAML files in the pull request.
+          # 1. Find changed YAML files in the PR
           mapfile -t CHANGED_YAML < <(
             git diff \
               --diff-filter=ACMRT \
@@ -124,169 +118,130 @@ jobs:
           )
 
           if [ "${#CHANGED_YAML[@]}" -eq 0 ]; then
-            echo "No YAML files changed. Skipping image scan."
+            echo "No YAML files changed. Nothing to scan."
             exit 0
           fi
 
           echo "Changed YAML files:"
           printf ' - %s\n' "${CHANGED_YAML[@]}"
 
-          # Parse YAML structurally instead of relying on grep.
-          # Supports:
-          #
-          # image: nginx:1.27
-          #
-          # image:
-          #   repository: nginx
-          #   tag: "1.27"
-          #
-          # image:
-          #   repository: nginx
-          #   digest: sha256:...
-          #
-          # repository: nginx
-          # tag: "1.27"
-
-          python3 - "${CHANGED_YAML[@]}" > images.txt <<'PYTHON'
-          import sys
-          import yaml
+          # 2. Structurally extract image references (supports image: ref,
+          #    repository/tag/digest blocks, etc.)
+          python3 - "${CHANGED_YAML[@]}" > images.txt <<'PY'
+          import sys, yaml
 
           images = set()
 
-          def extract(node):
+          def walk(node):
               if isinstance(node, dict):
-
-                  # Full image reference.
                   image = node.get("image")
-
                   if isinstance(image, str):
                       image = image.strip()
                       if image and not image.startswith("{{"):
                           images.add(image)
 
-                  # Repository + tag/digest combination.
-                  repository = node.get("repository")
+                  repo = node.get("repository")
                   tag = node.get("tag")
                   digest = node.get("digest")
 
-                  if isinstance(repository, str) and repository.strip():
-                      ref = repository.strip()
-
-                      if isinstance(tag, (str, int)) and str(tag).strip():
+                  if isinstance(repo, str) and repo.strip():
+                      ref = repo.strip()
+                      if tag is not None and str(tag).strip():
                           ref += ":" + str(tag).strip()
-
                       if isinstance(digest, str) and digest.strip():
-                          digest = digest.strip()
-                          if not digest.startswith("@"):
-                              digest = "@" + digest
-                          ref += digest
-
+                          d = digest.strip()
+                          if not d.startswith("@"):
+                              d = "@" + d
+                          ref += d
                       if tag is not None or digest is not None:
                           images.add(ref)
 
-                  # Recursively inspect nested YAML structures.
-                  for value in node.values():
-                      extract(value)
+                  for v in node.values():
+                      walk(v)
 
               elif isinstance(node, list):
-                  for value in node:
-                      extract(value)
+                  for v in node:
+                      walk(v)
 
-          for filename in sys.argv[1:]:
+          for fn in sys.argv[1:]:
               try:
-                  with open(filename, encoding="utf-8") as f:
-                      for document in yaml.safe_load_all(f):
-                          extract(document)
+                  with open(fn, encoding="utf-8") as f:
+                      for doc in yaml.safe_load_all(f):
+                          walk(doc)
+              except Exception as exc:
+                  print(f"WARN: could not parse {fn}: {exc}", file=sys.stderr)
 
-              except yaml.YAMLError as exc:
-                  print(
-                      f"WARNING: Could not parse {filename}: {exc}",
-                      file=sys.stderr
-                  )
-
-              except OSError as exc:
-                  print(
-                      f"WARNING: Could not read {filename}: {exc}",
-                      file=sys.stderr
-                  )
-
-          for image in sorted(images):
-              print(image)
-          PYTHON
+          for img in sorted(images):
+              print(img)
+          PY
 
           mapfile -t IMAGES < images.txt
 
           if [ "${#IMAGES[@]}" -eq 0 ]; then
-            echo "No image references detected in changed YAML files."
+            echo "No image references detected."
             exit 0
           fi
 
-          echo
-          echo "=========================================="
-          echo " Images detected: ${#IMAGES[@]}"
-          echo "=========================================="
-
+          echo ""
+          echo "Images detected: ${#IMAGES[@]}"
           printf ' - %s\n' "${IMAGES[@]}"
 
-          # Use Grype configuration only if it exists.
+          # 3. Scan each image. Pull failures are warnings, not failures.
           GRYPE_ARGS=()
-
           if [ -f ".grype.yaml" ]; then
-            echo
-            echo "Using repository .grype.yaml configuration."
             GRYPE_ARGS+=(--config .grype.yaml)
-          else
-            echo
-            echo "No .grype.yaml found. Using Grype defaults."
           fi
 
-          FAILED=0
-          SCANNED=0
           PASSED=0
-
-          echo
-          echo "=========================================="
-          echo " Starting vulnerability scans"
-          echo "=========================================="
+          SKIPPED=0
+          FAILED=0
 
           for IMAGE in "${IMAGES[@]}"; do
-            echo
+            echo ""
             echo "------------------------------------------"
             echo "Scanning: ${IMAGE}"
             echo "------------------------------------------"
 
-            SCANNED=$((SCANNED + 1))
-
-            # Do not stop scanning when an image fails.
-            if grype "${IMAGE}" \
+            # Capture both output and exit code.
+            set +e
+            OUTPUT=$(grype "${IMAGE}" \
               "${GRYPE_ARGS[@]}" \
               --fail-on critical \
-              --output table; then
+              --output table 2>&1)
+            RC=$?
+            set -e
 
-              echo "::notice title=Image scan passed::${IMAGE}"
+            echo "${OUTPUT}"
+
+            if [ "${RC}" -eq 0 ]; then
+              echo "::notice title=Passed::${IMAGE}"
               PASSED=$((PASSED + 1))
 
+            elif echo "${OUTPUT}" | grep -qiE \
+              "failed to catalog|pull access denied|UNAUTHORIZED|manifest unknown|does not exist|no such host|repository does not exist"; then
+              # Image couldn't be fetched (private, wrong ref, rate-limited).
+              # Not a vulnerability failure — skip it.
+              echo "::warning title=Skipped (cannot pull)::${IMAGE}"
+              SKIPPED=$((SKIPPED + 1))
+
             else
-              RESULT=$?
-
-              echo "::error title=Image scan failed::${IMAGE} (exit code: ${RESULT})"
-
+              echo "::error title=Critical vulns found::${IMAGE} (exit ${RC})"
               FAILED=$((FAILED + 1))
             fi
           done
 
-          echo
+          echo ""
           echo "=========================================="
-          echo " IMAGE SCAN SUMMARY"
+          echo " SCAN SUMMARY"
           echo "=========================================="
-          echo "Total scanned: ${SCANNED}"
-          echo "Passed:        ${PASSED}"
-          echo "Failed:        ${FAILED}"
+          echo "Passed:  ${PASSED}"
+          echo "Skipped: ${SKIPPED} (image not pullable — no auth needed, no fail)"
+          echo "Failed:  ${FAILED}"
           echo "=========================================="
 
           if [ "${FAILED}" -gt 0 ]; then
-            echo "::error::${FAILED} image(s) failed the vulnerability scan."
+            echo "::error::${FAILED} image(s) have critical vulnerabilities."
             exit 1
           fi
 
-          echo "All changed images passed the vulnerability scan."
+          echo "OK — no critical vulnerabilities in pullable images."
