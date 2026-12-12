@@ -11,7 +11,6 @@ spec:
       retries: 3
   upgrade:
     remediation:
-      strategy: uninstall
       retries: 3
   chart:
     spec:
@@ -27,8 +26,9 @@ spec:
         runAsUser: 999
         runAsGroup: 999
         fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
         runAsNonRoot: true
-        fsGroupChangePolicy: Always
+
     controllers:
       postgres:
         strategy: Recreate
@@ -36,39 +36,42 @@ spec:
           app:
             image:
               repository: postgres
-              tag: 19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+              tag: 19
               pullPolicy: IfNotPresent
             envFrom:
               - secretRef:
                   name: joplin-secret
             env:
               PGDATA: /var/lib/postgresql/data/pgdata
-              POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=trust
+              POSTGRES_DB: joplin
+              POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=trust --data-checksums
               TZ: Europe/Amsterdam
             resources:
               requests:
                 cpu: 50m
                 memory: 128Mi
               limits:
+                cpu: 500m
                 memory: 512Mi
             probes:
               startup:
                 enabled: true
                 spec:
                   exec:
-                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
                   failureThreshold: 30
                   periodSeconds: 5
               readiness:
                 enabled: true
                 spec:
                   exec:
-                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
               liveness:
                 enabled: true
                 spec:
                   exec:
-                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\""]
+                    command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+
     service:
       joplin-postgres:
         controller: postgres
@@ -77,13 +80,12 @@ spec:
           db:
             port: 5432
             targetPort: 5432
+
     persistence:
       data:
         enabled: true
         type: persistentVolumeClaim
-        accessMode: ReadWriteOnce
-        size: 5Gi
-        storageClass: local-path
+        existingClaim: joplin-postgres        # <-- managed by pvc.yaml
         advancedMounts:
           postgres:
             app:

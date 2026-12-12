@@ -2,7 +2,7 @@ name: authentik
 
 services:
   authentik-server:
-    image: ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7
+    image: ghcr.io/goauthentik/server:2026.8.7
     container_name: authentik-server
     restart: unless-stopped
     command: server
@@ -17,6 +17,7 @@ services:
       AUTHENTIK_REDIS__DB: 0
       AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
       AUTHENTIK_WEB__PATH: /
+      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: "127.0.0.0/8,10.10.10.0/24,10.244.0.0/16,100.64.0.0/10"
     volumes:
       - ./blueprints:/blueprints/custom:ro
       - authentik-media:/media
@@ -38,7 +39,7 @@ services:
     mem_reservation: 256m
 
   authentik-worker:
-    image: ghcr.io/goauthentik/server:2026.8.7@sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7
+    image: ghcr.io/goauthentik/server:2026.8.7
     container_name: authentik-worker
     restart: unless-stopped
     command: worker
@@ -52,6 +53,7 @@ services:
       AUTHENTIK_REDIS__PORT: 6379
       AUTHENTIK_REDIS__DB: 0
       AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: "127.0.0.0/8,10.10.10.0/24,10.244.0.0/16,100.64.0.0/10"
     volumes:
       - ./blueprints:/blueprints/custom:ro
       - authentik-media:/media
@@ -64,7 +66,7 @@ services:
     mem_reservation: 384m
 
   postgres:
-    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    image: postgres:16-alpine
     container_name: authentik-postgres
     restart: unless-stopped
     environment:
@@ -74,15 +76,16 @@ services:
     volumes:
       - authentik-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U authentik -d authentik"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U authentik -d authentik"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 30s
     mem_limit: 384m
     mem_reservation: 128m
 
   redis:
-    image: redis:alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    image: redis:8-alpine
     container_name: authentik-redis
     restart: unless-stopped
     command: redis-server --appendonly yes --save 60 1

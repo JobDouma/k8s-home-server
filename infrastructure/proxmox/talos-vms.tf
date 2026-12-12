@@ -23,9 +23,9 @@ resource "proxmox_virtual_environment_vm" "talos" {
 
   agent {
     enabled = false
-    timeout = "2m"          # fail fast; the warning is non-fatal
+    timeout = "2m" # fail fast; the warning is non-fatal
     wait_for_ip {
-      disabled = true       # skip the guest-agent IP poll entirely
+      disabled = true # skip the guest-agent IP poll entirely
     }
   }
   cpu {
@@ -41,6 +41,16 @@ resource "proxmox_virtual_environment_vm" "talos" {
     datastore_id = var.vm_datastore_id
     interface    = "scsi0"
     size         = 100
+    iothread     = true
+    discard      = "on"
+    file_format  = "raw"
+  }
+
+  # Longhorn dedicated data disk
+  disk {
+    datastore_id = var.vm_datastore_id
+    interface    = "scsi1"
+    size         = 50
     iothread     = true
     discard      = "on"
     file_format  = "raw"
@@ -65,7 +75,7 @@ resource "proxmox_virtual_environment_vm" "talos" {
   ]
 
   lifecycle {
-    prevent_destroy      = false
+    prevent_destroy      = true
     replace_triggered_by = [terraform_data.vm_revision]
     ignore_changes       = [agent[0].enabled]
   }

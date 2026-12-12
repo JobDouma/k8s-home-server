@@ -14,14 +14,6 @@ terraform {
       source  = "hashicorp/local"
       version = "~> 2.5"
     }
-    flux = {
-      source  = "fluxcd/flux"
-      version = "~> 1.4"
-    }
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.30"
-    }
   }
 }
 
@@ -32,12 +24,8 @@ provider "proxmox" {
 
   ssh {
     private_key = file("~/.ssh/id_ed25519")
-    username = "root"
+    username    = "root"
   }
 }
 
 provider "talos" {}
-
-provider "kubernetes" {
-  config_path = "${path.module}/kubeconfig"
-}

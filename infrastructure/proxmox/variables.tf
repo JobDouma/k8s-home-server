@@ -29,8 +29,12 @@ variable "talos_version" {
 }
 
 variable "talos_extensions" {
-  type    = list(string)
-  default = ["siderolabs/qemu-guest-agent"]
+  type = list(string)
+  default = [
+    "siderolabs/qemu-guest-agent",
+    "siderolabs/iscsi-tools",
+    "siderolabs/util-linux-tools",
+  ]
 }
 
 variable "cluster_vip" {
@@ -47,53 +51,7 @@ variable "network_gateway" {
 variable "vm_revision" {
   description = "Bump this to force full recreation of every Talos VM, machine and agent step."
   type        = number
-  default     = 1
-}
-
-# ── Flux bootstrap ──────────────────────────────────────────────
-
-variable "github_token" {
-  description = "GitHub PAT with repo:read+write scope for Flux bootstrap"
-  type        = string
-  sensitive   = true
-}
-
-variable "github_owner" {
-  description = "GitHub user or organisation"
-  type        = string
-  default     = "JobDouma"
-}
-
-variable "github_repo" {
-  description = "GitHub repository name"
-  type        = string
-  default     = "k8s-home-server"
-}
-
-variable "github_branch" {
-  description = "Branch Flux syncs from"
-  type        = string
-  default     = "main"
-}
-
-variable "flux_path" {
-  description = "Path inside the git repo where Flux cluster config lives"
-  type        = string
-  default     = "clusters/talos-home"
-}
-
-variable "flux_version" {
-  description = "Flux version to install"
-  type        = string
-  default     = "v2.4.0"
-}
-
-# ── SOPS age key ──────────────────────────────────────────────
-
-variable "sops_age_key_file" {
-  description = "Path to the SOPS age private key file used by Flux to decrypt secrets. Supports ~ expansion."
-  type        = string
-  default     = "~/.config/sops/age/keys.txt"
+  default     = 2
 }
 
 # ── Authentik VM ──────────────────────────────────────────────
@@ -140,5 +98,36 @@ variable "authentik_postgres_password" {
 variable "authentik_bootstrap_password" {
   type      = string
   sensitive = true
-  default   = ""   # leave empty for random password printed in logs
+  default   = "" # leave empty for random password printed in logs
 }
+
+# ── Home Assistant VM ─────────────────────────────────────
+variable "haos_version" {
+  description = "Home Assistant OS release (e.g. '13.2'). See https://github.com/home-assistant/operating-system/releases"
+  type        = string
+  default     = "18.4" # ← bump to the latest stable release
+}
+
+# ── Talos control-plane upgrade safety ─────────────────────
+
+# variable "talos_drain_on_upgrade" {
+#   description = "Cordon and drain the node before an OS upgrade. Keep false during initial creation or rebuilds. Flip to true for day-2 OS upgrades on a healthy cluster."
+#   type        = bool
+#   default     = false
+# }
+
+# variable "talos_os_upgrade_enabled" {
+#   description = <<-EOT
+#     Safety gate for declarative Talos OS upgrades.
+#     When false (default), the installer image is ignored on the talos_machine
+#     resources, so bumping var.talos_version will NOT roll the control plane.
+#     To perform an OS upgrade:
+#       1. set talos_os_upgrade_enabled = true
+#       2. set talos_drain_on_upgrade   = true
+#       3. bump var.talos_version
+#       4. tofu apply -parallelism=1
+#       5. set both flags back to false
+#   EOT
+#   type        = bool
+#   default     = false
+# }

@@ -77,30 +77,30 @@ data:
             icon: fas fa-rss
             url: https://freshrss.lan
 
-          - title: Gotify
-            description: Push Notifications
-            icon: fas fa-bell
-            url: https://gotify.lan
+          # - title: Gotify
+          #   description: Push Notifications
+          #   icon: fas fa-bell
+          #   url: https://gotify.lan
 
 
-      - name: Monitoring
-        icon: fas fa-chart-line
-        items:
+      # - name: Monitoring
+      #   icon: fas fa-chart-line
+      #   items:
 
-          - title: Grafana
-            description: Dashboards
-            icon: fas fa-chart-area
-            url: https://grafana.lan
+      #     - title: Grafana
+      #       description: Dashboards
+      #       icon: fas fa-chart-area
+      #       url: https://grafana.lan
 
-          - title: Prometheus
-            description: Metrics & Alerting
-            icon: fas fa-fire
-            url: https://prometheus.lan
+      #     - title: Prometheus
+      #       description: Metrics & Alerting
+      #       icon: fas fa-fire
+      #       url: https://prometheus.lan
 
-          - title: Uptime Kuma
-            description: Uptime Monitoring
-            icon: fas fa-heartbeat
-            url: https://uptime-kuma.lan
+      #     - title: Uptime Kuma
+      #       description: Uptime Monitoring
+      #       icon: fas fa-heartbeat
+      #       url: https://uptime-kuma.lan
 
 
       - name: Kubernetes
@@ -112,7 +112,7 @@ data:
             icon: fas fa-route
             url: https://traefik.lan
 
-          - title: Cilium                     # <-- new tile
+          - title: Cilium 
             description: Hubble Network Observability
             icon: fas fa-network-wired
             url: https://cilium.lan
@@ -161,13 +161,3 @@ data:
             description: Identity Provider
             icon: fas fa-user-lock
             url: https://auth.lan
-
-          - title: Falco
-            description: Runtime Security & Threat Detection
-            icon: fas fa-shield-alt
-            url: https://falco.lan
-
-          - title: Argus
-            description: Network Port Scanner
-            icon: fas fa-network-wired
-            url: https://argus.lan

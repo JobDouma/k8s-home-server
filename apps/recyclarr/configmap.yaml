@@ -8,8 +8,34 @@ metadata:
 data:
   recyclarr.yml: |
     sonarr:
-      base_url: ${SONARR_URL}
-      api_key: ${SONARR_APIKEY}
+      sonarr:
+        base_url: !env_var SONARR_URL
+        api_key: !env_var SONARR_APIKEY
+        quality_definition:
+          type: series
+        quality_profiles:
+          - trash_id: 72dae194fc92bf828f32cde7744e51a1  # WEB-1080p
+            reset_unmatched_scores:
+              enabled: true
+        custom_format_groups:
+          add:
+            - trash_id: 158188097a58d7687dee647e04af0da3  # [Optional] Golden Rule HD
+            - trash_id: 74aff4168620ed49dcc67e92b2c2a5b4  # [Optional] Language Profiles
+            - trash_id: 85fae4a2294965b75710ef2989c850eb  # [Streaming Services] HD/UHD boost
+            - trash_id: 59c3af66780d08332fdc64e68297098f  # [Unwanted] Unwanted Formats
+            # - trash_id: f60f4401ce880aad62e9d21c8bb6b91a  # [Streaming Services] Dutch
     radarr:
-      base_url: ${RADARR_URL}
-      api_key: ${RADARR_APIKEY}
+      radarr:
+        base_url: !env_var RADARR_URL
+        api_key: !env_var RADARR_APIKEY
+        quality_definition:
+          type: movie
+        quality_profiles:
+          - trash_id: d1d67249d3890e49bc12e275d989a7e9  # HD Bluray + WEB
+            reset_unmatched_scores:
+              enabled: true
+        custom_format_groups:
+          add:
+            - trash_id: f8bf8eab4617f12dfdbd16303d8da245  # [Optional] Golden Rule HD
+            - trash_id: a3ac6af01d78e4f21fcb75f601ac96df  # [Unwanted] Unwanted Formats
+            # - trash_id: 088a792e0561c927fb396664b0db5c8f  # [Streaming Services] Dutch

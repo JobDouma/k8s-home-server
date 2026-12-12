@@ -1,0 +1,48 @@
+[qbittorrent]
+url = "http://qbittorrent.media.svc.cluster.local:8080"
+download_root = "/media/downloads"
+categories = ["sonarr", "radarr"]
+[qbittorrent.preferences]
+save_path = "/media/downloads"
+
+[prowlarr]
+url = "http://prowlarr.media.svc.cluster.local:9696"
+key_env = "PROWLARR_API_KEY"
+
+[[arr]]
+name = "Sonarr"
+kind = "Sonarr"
+url = "http://sonarr.media.svc.cluster.local:8989"
+key_env = "SONARR_API_KEY"
+category = "sonarr"
+category_field = "tvCategory"
+root_folder = "/media/tv"
+quality_profile = "WEB-1080p"      # as created by Recyclarr; falls back to first profile
+
+[[arr]]
+name = "Radarr"
+kind = "Radarr"
+url = "http://radarr.media.svc.cluster.local:7878"
+key_env = "RADARR_API_KEY"
+category = "radarr"
+category_field = "movieCategory"
+root_folder = "/media/movies"
+quality_profile = "HD Bluray + WEB"
+
+[jellyfin]
+url = "http://jellyfin.media.svc.cluster.local:8096"
+ui_culture = "en-US"
+metadata_country = "NL"
+metadata_language = "en"
+[[jellyfin.libraries]]
+name = "Movies"
+type = "movies"
+path = "/media/movies"
+[[jellyfin.libraries]]
+name = "Shows"
+type = "tvshows"
+path = "/media/tv"
+
+[jellyseerr]
+url = "http://jellyseerr.media.svc.cluster.local:5055"
+admin_email = "admin@example.com"

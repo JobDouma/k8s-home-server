@@ -8,16 +8,22 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+permissions:
+  contents: read
+
 jobs:
   scan-repo:
     name: SBOM + CVE scan (repo)
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       packages: read
       security-events: write
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
@@ -26,7 +32,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate SBOM from repo
+      - name: Generate SBOM from repository
         uses: anchore/sbom-action@v0
         with:
           path: .
@@ -35,95 +41,207 @@ jobs:
 
       - name: Install Grype
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+          set -euo pipefail
+
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh \
+            | sh -s -- -b /usr/local/bin
+
           grype db update
 
       - name: Scan SBOM with Grype
+        id: grype-scan
+        continue-on-error: true
         run: |
+          set -uo pipefail
+
           grype sbom:repo-sbom.spdx.json \
             --fail-on high \
             --output sarif \
-            > results.sarif || true
+            > results.sarif
 
-      - name: Upload scan results to GitHub Security tab
+      - name: Upload scan results to GitHub Security
         uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && hashFiles('results.sarif') != ''
         with:
           sarif_file: results.sarif
 
-  scan-upstream-images:
-    name: Scan upstream image changes
+      - name: Enforce repository scan result
+        if: always() && steps.grype-scan.outcome == 'failure'
+        run: |
+          echo "::error::Repository vulnerability scan failed."
+          exit 1
+
+  scan-changed-images:
+    name: Scan changed images (lightweight)
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
+
     permissions:
       contents: read
       pull-requests: read
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Install Grype
+      - name: Install Grype + PyYAML
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+          set -euo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-pip
+
+          python3 -m pip install --break-system-packages PyYAML
+
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh \
+            | sh -s -- -b /usr/local/bin
+
           grype db update
 
       - name: Extract and scan changed images
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
         run: |
           set -euo pipefail
-          echo "=== Detecting changed image references in PR ==="
 
-          DIFF=$(git diff origin/main...HEAD -- '*.yaml' '*.yml' || true)
+          # 1. Find changed YAML files in the PR
+          mapfile -t CHANGED_YAML < <(
+            git diff \
+              --diff-filter=ACMRT \
+              --name-only \
+              "${BASE_SHA}...${HEAD_SHA}" \
+              -- '*.yaml' '*.yml'
+          )
 
-          if [ -z "$DIFF" ]; then
-            echo "No YAML files changed, skipping image scan"
+          if [ "${#CHANGED_YAML[@]}" -eq 0 ]; then
+            echo "No YAML files changed. Nothing to scan."
             exit 0
           fi
 
+          echo "Changed YAML files:"
+          printf ' - %s\n' "${CHANGED_YAML[@]}"
+
+          # 2. Structurally extract image references (supports image: ref,
+          #    repository/tag/digest blocks, etc.)
+          python3 - "${CHANGED_YAML[@]}" > images.txt <<'PY'
+          import sys, yaml
+
+          images = set()
+
+          def walk(node):
+              if isinstance(node, dict):
+                  image = node.get("image")
+                  if isinstance(image, str):
+                      image = image.strip()
+                      if image and not image.startswith("{{"):
+                          images.add(image)
+
+                  repo = node.get("repository")
+                  tag = node.get("tag")
+                  digest = node.get("digest")
+
+                  if isinstance(repo, str) and repo.strip():
+                      ref = repo.strip()
+                      if tag is not None and str(tag).strip():
+                          ref += ":" + str(tag).strip()
+                      if isinstance(digest, str) and digest.strip():
+                          d = digest.strip()
+                          if not d.startswith("@"):
+                              d = "@" + d
+                          ref += d
+                      if tag is not None or digest is not None:
+                          images.add(ref)
+
+                  for v in node.values():
+                      walk(v)
+
+              elif isinstance(node, list):
+                  for v in node:
+                      walk(v)
+
+          for fn in sys.argv[1:]:
+              try:
+                  with open(fn, encoding="utf-8") as f:
+                      for doc in yaml.safe_load_all(f):
+                          walk(doc)
+              except Exception as exc:
+                  print(f"WARN: could not parse {fn}: {exc}", file=sys.stderr)
+
+          for img in sorted(images):
+              print(img)
+          PY
+
+          mapfile -t IMAGES < images.txt
+
+          if [ "${#IMAGES[@]}" -eq 0 ]; then
+            echo "No image references detected."
+            exit 0
+          fi
+
+          echo ""
+          echo "Images detected: ${#IMAGES[@]}"
+          printf ' - %s\n' "${IMAGES[@]}"
+
+          # 3. Scan each image. Pull failures are warnings, not failures.
+          GRYPE_ARGS=()
+          if [ -f ".grype.yaml" ]; then
+            GRYPE_ARGS+=(--config .grype.yaml)
+          fi
+
+          PASSED=0
+          SKIPPED=0
           FAILED=0
-          SCANNED=0
-          declare -A SEEN
 
-          scan_ref() {
-            local ref="$1"
-            if [[ -n "${SEEN[$ref]:-}" ]]; then
-              return
+          for IMAGE in "${IMAGES[@]}"; do
+            echo ""
+            echo "------------------------------------------"
+            echo "Scanning: ${IMAGE}"
+            echo "------------------------------------------"
+
+            # Capture both output and exit code.
+            set +e
+            OUTPUT=$(grype "${IMAGE}" \
+              "${GRYPE_ARGS[@]}" \
+              --fail-on critical \
+              --output table 2>&1)
+            RC=$?
+            set -e
+
+            echo "${OUTPUT}"
+
+            if [ "${RC}" -eq 0 ]; then
+              echo "::notice title=Passed::${IMAGE}"
+              PASSED=$((PASSED + 1))
+
+            elif echo "${OUTPUT}" | grep -qiE \
+              "failed to catalog|pull access denied|UNAUTHORIZED|manifest unknown|does not exist|no such host|repository does not exist"; then
+              # Image couldn't be fetched (private, wrong ref, rate-limited).
+              # Not a vulnerability failure — skip it.
+              echo "::warning title=Skipped (cannot pull)::${IMAGE}"
+              SKIPPED=$((SKIPPED + 1))
+
+            else
+              echo "::error title=Critical vulns found::${IMAGE} (exit ${RC})"
+              FAILED=$((FAILED + 1))
             fi
-            SEEN[$ref]=1
-            echo "  Scanning: $ref"
-            # --fail-on critical + optional .grype.yaml support
-            if ! grype "$ref" --fail-on critical --config .grype.yaml --output table 2>/dev/null; then
-              # fallback if no .grype.yaml exists
-              if ! grype "$ref" --fail-on critical --output table; then
-                FAILED=1
-              fi
-            fi
-            SCANNED=$((SCANNED + 1))
-            echo
-          }
+          done
 
-          # 1. Inline image: references
-          while IFS= read -r ref; do
-            [[ -z "$ref" ]] && continue
-            scan_ref "$ref"
-          done < <(echo "$DIFF" | grep '^\+' | grep -oP '(?<=image:\s{0,20})[\w.\-/:@]+' | grep ':' || true)
+          echo ""
+          echo "=========================================="
+          echo " SCAN SUMMARY"
+          echo "=========================================="
+          echo "Passed:  ${PASSED}"
+          echo "Skipped: ${SKIPPED} (image not pullable — no auth needed, no fail)"
+          echo "Failed:  ${FAILED}"
+          echo "=========================================="
 
-          # 2. repository: + tag: pairs (context-aware)
-          CURRENT_REPO=""
-          while IFS= read -r line; do
-            if [[ "$line" =~ repository:[[:space:]]*([a-zA-Z0-9._/-]+) ]]; then
-              CURRENT_REPO="${BASH_REMATCH[1]}"
-            elif [[ -n "$CURRENT_REPO" && "$line" =~ tag:[[:space:]]*[\"\']?([^\"\'[:space:]]+)[\"\']? ]]; then
-              TAG="${BASH_REMATCH[1]}"
-              scan_ref "${CURRENT_REPO}:${TAG}"
-              CURRENT_REPO=""
-            fi
-          done < <(echo "$DIFF" | grep '^\+')
-
-          if [ "$SCANNED" -eq 0 ]; then
-            echo "No image changes detected in YAML diff"
-            exit 0
+          if [ "${FAILED}" -gt 0 ]; then
+            echo "::error::${FAILED} image(s) have critical vulnerabilities."
+            exit 1
           fi
 
-          echo "=== Scanned $SCANNED unique image(s) ==="
-          exit $FAILED
+          echo "OK — no critical vulnerabilities in pullable images."

@@ -11,7 +11,6 @@ spec:
       retries: 3
   upgrade:
     remediation:
-      strategy: uninstall
       retries: 3
   dependsOn:
     - name: joplin-postgres
@@ -54,7 +53,7 @@ spec:
               DB_CLIENT: pg
               POSTGRES_HOST: joplin-postgres
               POSTGRES_PORT: "5432"
-              SIGNUP_ENABLED: "0"          # no self-registration
+              SIGNUP_ENABLED: "0"
               MAX_TIME_DRIFT: "0"
               PM2_HOME: /home/joplin/.pm2
               TZ: Europe/Amsterdam

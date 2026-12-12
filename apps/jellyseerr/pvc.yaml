@@ -5,10 +5,8 @@ metadata:
   namespace: media
 spec:
   accessModes:
-    - ReadWriteMany
-
-  storageClassName: truenas-nfs
-
+    - ReadWriteOnce
+  storageClassName: longhorn
   resources:
     requests:
       storage: 5Gi

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: authentik-outpost
+  namespace: dns
+spec:
+  ports:
+    - name: http
+      port: 9000
+      targetPort: 9000
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: authentik-outpost-1
+  namespace: dns
+  labels:
+    kubernetes.io/service-name: authentik-outpost
+addressType: IPv4
+ports:
+  - name: http
+    port: 9000
+    protocol: TCP
+endpoints:
+  - addresses: ["10.10.10.40"]

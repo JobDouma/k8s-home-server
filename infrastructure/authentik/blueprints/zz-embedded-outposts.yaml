@@ -1,0 +1,25 @@
+version: 1
+metadata:
+  name: "Embedded outpost wiring"
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+
+entries:
+  - model: authentik_outposts.outpost
+    id: embedded-outpost
+    state: present
+    identifiers:
+      managed: goauthentik.io/outposts/embedded
+    attrs:
+      name: authentik Embedded Outpost
+      config:
+        authentik_host: "https://auth.lan"
+        authentik_host_browser: "https://auth.lan"
+        authentik_host_insecure: false
+      providers:
+        - !Find [authentik_providers_proxy.proxyprovider, [name, dashy-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, qbittorrent-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, blocky-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, radarr-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, sonarr-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, prowlarr-provider]]

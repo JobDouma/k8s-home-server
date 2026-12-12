@@ -1,0 +1,79 @@
+site_name: Homelab Documentation
+site_description: Talos Kubernetes GitOps Homelab
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+
+  - Architecture:
+      - Overview: architecture.md
+      - Infrastructure: architecture/infrastructure.md
+      - Kubernetes: architecture/kubernetes.md
+      - Traffic Flow: architecture/traffic-flow.md
+
+  - Infrastructure:
+      - Proxmox: infrastructure/proxmox.md
+      - OpenTofu: infrastructure/opentofu.md
+      - Talos: infrastructure/talos.md
+
+  - Kubernetes:
+      - Overview: kubernetes/overview.md
+      - Networking: kubernetes/networking.md
+      - Storage: kubernetes/storage.md
+      - GitOps: kubernetes/gitops.md
+      - Applications: kubernetes/applications.md
+
+  - Security:
+      - Overview: security/overview.md
+      - PKI: security/pki.md
+      - Secrets: security/secrets.md
+      - Authentication: security/authentication.md
+
+  - Inventory:
+      - Overview: inventory.md
+      - Hardware: inventory/hardware.md
+      - Network: inventory/network.md
+      - Services: inventory/services.md
+
+  - Operations:
+      - Maintenance: operations/maintenance.md
+      - Troubleshooting: operations/troubleshooting.md
+      - Upgrades: operations/upgrades.md
+
+  - Recovery:
+      - Overview: recovery.md
+      - Proxmox: recovery/proxmox.md
+      - Talos: recovery/talos.md
+      - Kubernetes: recovery/kubernetes.md
+      - Disaster Recovery: recovery/disaster-recovery.md
+
+  - ADRs:
+      - Overview: adr/README.md
+      - Template: adr/template.md
+      - ADR-0001 Talos: adr/0001-use-talos.md
+      - ADR-0002 Flux: adr/0002-use-flux.md
+      - ADR-0003 Cilium: adr/0003-use-cilium.md
+      - ADR-0004 SOPS: adr/0004-use-sops.md
+      - ADR-0005 Authentik: adr/0005-use-authentik.md
+      - ADR-0006 Longhorn: adr/0006-use-longhorn.md
+      - ADR-0007 OpenTofu: adr/0007-use-open-tofu.md
+      - ADR-0008 Proxmox: adr/0008-use-proxmox.md

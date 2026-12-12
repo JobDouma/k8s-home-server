@@ -1,5 +1,3 @@
-// Tailscale ACL policy
-// Paste into https://login.tailscale.com/admin/acls
 {
   "groups": {
     "group:admin": ["jobdouma@gmail.com"]
@@ -13,16 +11,11 @@
 
   "autoApprovers": {
     "routes": {
-      "10.10.10.0/24": ["tag:k8s"],
-      "10.244.0.0/16": ["tag:k8s"]
-    },
-    "services": {
-      "tag:k8s": ["tag:k8s"]
+      "10.10.10.0/24": ["tag:k8s"]
     }
   },
 
   "grants": [
-    // group:admin: full cluster-admin via the operator's API server proxy
     {
       "src": ["group:admin"],
       "dst": ["tag:k8s-operator"],
@@ -32,7 +25,6 @@
         ]
       }
     },
-    // tag:k8s-readers: reach the proxy on 443 + read-only cluster access
     {
       "src": ["tag:k8s-readers"],
       "dst": ["tag:k8s-operator"],
@@ -49,12 +41,7 @@
     {
       "action": "accept",
       "src":    ["group:admin"],
-      "dst":    ["tag:k8s:*", "tag:k8s-operator:*"]
-    },
-    {
-      "action": "accept",
-      "src":    ["group:admin"],
-      "dst":    ["10.10.10.0/24:*", "10.244.0.0/16:*"]
+      "dst":    ["tag:k8s:*", "tag:k8s-operator:*", "10.10.10.0/24:*"]
     }
   ],
 
@@ -64,6 +51,13 @@
       "src":    ["autogroup:member"],
       "dst":    ["autogroup:self"],
       "users":  ["autogroup:nonroot", "root"]
+    }
+  ],
+
+  "tests": [
+    {
+      "src": "jobdouma@gmail.com",
+      "accept": ["10.10.10.100:443", "10.10.10.10:443", "10.10.10.53:53", "tag:k8s-operator:443"]
     }
   ]
 }

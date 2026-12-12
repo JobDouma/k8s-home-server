@@ -7,8 +7,18 @@ spec:
   entryPoints:
     - websecure
   routes:
+    # Authentik outpost endpoints
+    - match: Host(`blocky.lan`) && PathPrefix(`/outpost.goauthentik.io/`)
+      kind: Rule
+      priority: 100
+      services:
+        - name: authentik-outpost
+          port: 9000
+
+    # Normal Blocky HTTP traffic
     - match: Host(`blocky.lan`)
       kind: Rule
+      priority: 10
       middlewares:
         - name: traefik-chain
           namespace: networking

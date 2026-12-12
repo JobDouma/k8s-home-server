@@ -17,3 +17,49 @@ homelab-ca.crt
 !*.sops.yaml
 !**/*.sops.yamlinfrastructure/omni/cluster-template.yaml
 !docs/homelab-ca.crt
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# MkDocs
+site/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# MkDocs
+site/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# MkDocs
+site/
+
+# Terraform / OpenTofu generated files
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/crash.log
+**/crash.*.log
+
+# Local credentials
+**/.env
+**/.env.local
+**/.env.*.local
+**/kubeconfig
+**/talosconfig
+
+# Generated infrastructure caches
+**/.cache/
+**/.iso-cache/
+
+# Local editor files
+*.swp
+*.swo

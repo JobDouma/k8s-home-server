@@ -1,6 +1,10 @@
+provider "kubernetes" {
+  config_path = "${path.module}/../proxmox/kubeconfig"
+}
+
 provider "flux" {
   kubernetes = {
-    config_path = "${path.module}/kubeconfig"
+    config_path = "${path.module}/../proxmox/kubeconfig"
   }
 
   git = {
@@ -13,30 +17,14 @@ provider "flux" {
   }
 }
 
-resource "flux_bootstrap_git" "this" {
-  depends_on = [
-    talos_machine_bootstrap.this,
-    kubernetes_secret.sops_age,
-    local_file.kubeconfig,
-  ]
-
-  path                 = var.flux_path
-  version              = var.flux_version
-  network_policy       = true
-  watch_all_namespaces = true
-
-  # Keep the bootstrap manifests in Git so they are version-controlled
-  # alongside clusters/talos-home/flux-system/.
-  delete_git_manifests = false
-
-  components_extra = [
-    "image-reflector-controller",
-    "image-automation-controller",
-  ]
+resource "kubernetes_namespace" "flux_system" {
+  metadata {
+    name = "flux-system"
+  }
 }
 
 resource "kubernetes_secret" "sops_age" {
-  depends_on = [talos_machine_bootstrap.this]
+  depends_on = [kubernetes_namespace.flux_system]
 
   metadata {
     name      = "sops-age"
@@ -46,4 +34,23 @@ resource "kubernetes_secret" "sops_age" {
   data = {
     "age.agekey" = file(pathexpand(var.sops_age_key_file))
   }
+}
+
+resource "flux_bootstrap_git" "this" {
+  depends_on = [
+    kubernetes_namespace.flux_system,
+    kubernetes_secret.sops_age,
+    helm_release.cilium,
+  ]
+
+  path                 = var.flux_path
+  version              = var.flux_version
+  network_policy       = true
+  watch_all_namespaces = true
+  delete_git_manifests = false
+
+  components_extra = [
+    "image-reflector-controller",
+    "image-automation-controller",
+  ]
 }
