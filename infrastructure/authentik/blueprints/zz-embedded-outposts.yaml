@@ -23,3 +23,4 @@ entries:
         - !Find [authentik_providers_proxy.proxyprovider, [name, radarr-provider]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, sonarr-provider]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, prowlarr-provider]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, traefik-provider]]
