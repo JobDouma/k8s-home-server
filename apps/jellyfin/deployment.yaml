@@ -86,15 +86,15 @@ kind: Service
 metadata:
   name: jellyfin
   namespace: media
+  labels:
+    io.cilium/lb-pool: general
+  annotations:
+    lbipam.cilium.io/ips: 10.10.10.210
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: jellyfin
   ports:
     - name: http
       port: 8096
       targetPort: 8096
-    - name: dlna
-      port: 1900
-      targetPort: 1900
-      protocol: UDP

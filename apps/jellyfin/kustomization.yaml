@@ -6,4 +6,3 @@ resources:
   - deployment.yaml
   - ingressroute.yaml
   - pvc.yaml
-  - service-lan.yaml
