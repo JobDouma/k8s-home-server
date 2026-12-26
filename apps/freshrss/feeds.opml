@@ -1,108 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<opml version="2.0">
-  <head>
-    <title>FreshRSS Curated Feeds</title>
-  </head>
-  <body>
-    <outline text="Cyber Security">
-      <outline text="Krebs on Security"        type="rss" xmlUrl="https://krebsonsecurity.com/feed/"/>
-      <outline text="Schneier on Security"     type="rss" xmlUrl="https://www.schneier.com/blog/atom.xml"/>
-      <outline text="The Record (Recorded Future)" type="rss" xmlUrl="https://therecord.media/feed"/>
-      <outline text="Graham Cluley"            type="rss" xmlUrl="https://grahamcluley.com/feed/"/>
-      <outline text="Troy Hunt"                type="rss" xmlUrl="https://www.troyhunt.com/rss/"/>
-      <outline text="BleepingComputer"         type="rss" xmlUrl="https://www.bleepingcomputer.com/feed/"/>
-      <outline text="The Hacker News"          type="rss" xmlUrl="https://feeds.feedburner.com/TheHackersNews"/>
-      <outline text="Dark Reading"             type="rss" xmlUrl="https://www.darkreading.com/rss.xml"/>
-      <outline text="Security Week"            type="rss" xmlUrl="https://feeds.feedburner.com/securityweek"/>
-      <outline text="CISA Alerts"              type="rss" xmlUrl="https://www.cisa.gov/uscert/ncas/alerts.xml"/>
-      <outline text="SANS ISC"                 type="rss" xmlUrl="https://isc.sans.edu/rssfeed.xml"/>
-      <outline text="Google Project Zero"      type="rss" xmlUrl="https://googleprojectzero.blogspot.com/feeds/posts/default"/>
-      <outline text="Google Online Security Blog" type="rss" xmlUrl="https://security.googleblog.com/feeds/posts/default"/>
-      <outline text="SentinelOne Blog"         type="rss" xmlUrl="https://www.sentinelone.com/blog/feed/"/>
-      <outline text="Securelist (Kaspersky)"   type="rss" xmlUrl="https://securelist.com/feed/"/>
-      <outline text="Recorded Future Blog"     type="rss" xmlUrl="https://www.recordedfuture.com/feed"/>
-      <outline text="Red Canary Blog"          type="rss" xmlUrl="https://redcanary.com/blog/feed/"/>
-      <outline text="Sysdig Blog"              type="rss" xmlUrl="https://sysdig.com/blog/feed/"/>
-      <outline text="Wiz Blog"                 type="rss" xmlUrl="https://www.wiz.io/blog/rss.xml"/>
-      <outline text="Trail of Bits Blog"       type="rss" xmlUrl="https://blog.trailofbits.com/feed/"/>
-      <outline text="PortSwigger Research"     type="rss" xmlUrl="https://portswigger.net/research/rss"/>
-      <outline text="Malwarebytes Labs"        type="rss" xmlUrl="https://blog.malwarebytes.com/feed/"/>
-      <outline text="Qualys Security Blog"     type="rss" xmlUrl="https://blog.qualys.com/feed"/>
-      <outline text="Tenable Blog"             type="rss" xmlUrl="https://www.tenable.com/blog/feed"/>
-      <outline text="Cryptography Engineering (Matt Green)" type="rss" xmlUrl="https://blog.cryptographyengineering.com/feed/"/>
-      <outline text="The DFIR Report"          type="rss" xmlUrl="https://thedfirreport.com/feed/"/>
-    </outline>
-    <outline text="Supply Chain &amp; Secrets Security">
-      <outline text="GitGuardian Blog"         type="rss" xmlUrl="https://blog.gitguardian.com/rss/"/>
-      <outline text="Sonatype Blog"            type="rss" xmlUrl="https://blog.sonatype.com/rss.xml"/>
-      <outline text="OpenSSF Blog"             type="rss" xmlUrl="https://openssf.org/feed/"/>
-    </outline>
-    <outline text="Darknet &amp; Underground">
-      <outline text="Darknet Diaries"          type="rss" xmlUrl="https://podcast.darknetdiaries.com"/>
-      <outline text="Flashpoint Intel Blog"    type="rss" xmlUrl="https://flashpoint.io/blog/feed/"/>
-      <outline text="Intel 471 Blog"           type="rss" xmlUrl="https://intel471.com/blog/feed"/>
-    </outline>
-    <outline text="Cloud Engineering">
-      <outline text="AWS News Blog"            type="rss" xmlUrl="https://aws.amazon.com/blogs/aws/feed/"/>
-      <outline text="AWS Security Blog"        type="rss" xmlUrl="https://aws.amazon.com/blogs/security/feed/"/>
-      <outline text="AWS Architecture Blog"    type="rss" xmlUrl="https://aws.amazon.com/blogs/architecture/feed/"/>
-      <outline text="Google Cloud Blog"        type="rss" xmlUrl="https://cloudblog.withgoogle.com/rss/"/>
-      <outline text="Microsoft Azure Blog"     type="rss" xmlUrl="https://azure.microsoft.com/en-us/blog/feed/"/>
-      <outline text="Azure DevOps Blog"        type="rss" xmlUrl="https://devblogs.microsoft.com/devops/feed/"/>
-      <outline text="Kubernetes Blog"          type="rss" xmlUrl="https://kubernetes.io/feed.xml"/>
-      <outline text="CNCF Blog"                type="rss" xmlUrl="https://www.cncf.io/feed/"/>
-      <outline text="Helm Blog"                type="rss" xmlUrl="https://helm.sh/blog/index.xml"/>
-      <outline text="Cloudflare Blog"          type="rss" xmlUrl="https://blog.cloudflare.com/rss/"/>
-      <outline text="Netflix Tech Blog"        type="rss" xmlUrl="https://netflixtechblog.com/feed"/>
-      <outline text="Fly.io Blog"              type="rss" xmlUrl="https://fly.io/blog/feed.xml"/>
-      <outline text="HashiCorp Blog"           type="rss" xmlUrl="https://www.hashicorp.com/blog/feed.xml"/>
-      <outline text="OpenTelemetry Blog"       type="rss" xmlUrl="https://opentelemetry.io/blog/index.xml"/>
-    </outline>
-    <outline text="Homelab &amp; Infrastructure">
-      <outline text="ServeTheHome"             type="rss" xmlUrl="https://www.servethehome.com/feed/"/>
-      <outline text="Jeff Geerling"            type="rss" xmlUrl="https://www.jeffgeerling.com/blog.xml"/>
-      <outline text="Ars Technica IT"          type="rss" xmlUrl="http://feeds.arstechnica.com/arstechnica/technology-lab"/>
-      <outline text="Flux CD Blog"             type="rss" xmlUrl="https://fluxcd.io/blog/index.xml"/>
-      <outline text="Traefik Blog"             type="rss" xmlUrl="https://traefik.io/blog/index.xml"/>
-    </outline>
-    <outline text="Scientific &amp; Research">
-      <outline text="arXiv Cryptography"       type="rss" xmlUrl="http://export.arxiv.org/rss/cs.CR"/>
-      <outline text="arXiv Distributed Systems" type="rss" xmlUrl="http://export.arxiv.org/rss/cs.DC"/>
-      <outline text="arXiv Networking"         type="rss" xmlUrl="http://export.arxiv.org/rss/cs.NI"/>
-      <outline text="arXiv Economics"          type="rss" xmlUrl="http://export.arxiv.org/rss/econ"/>
-      <outline text="arXiv Quantitative Finance" type="rss" xmlUrl="http://export.arxiv.org/rss/q-fin"/>
-      <outline text="Nature Technology"        type="rss" xmlUrl="https://www.nature.com/subjects/computer-science.rss"/>
-      <outline text="npj Cybersecurity (Nature)" type="rss" xmlUrl="https://www.nature.com/npjcybersecur.rss"/>
-      <outline text="ScienceDaily Tech"        type="rss" xmlUrl="https://www.sciencedaily.com/rss/computers_math.xml"/>
-      <outline text="ACM TechNews"             type="rss" xmlUrl="https://technews.acm.org/rss.cfm"/>
-      <outline text="Quanta Magazine"          type="rss" xmlUrl="https://www.quantamagazine.org/feed/"/>
-      <outline text="Nautilus Magazine"        type="rss" xmlUrl="https://nautil.us/feed/"/>
-    </outline>
-    <outline text="Economics &amp; Finance">
-      <outline text="Marginal Revolution"      type="rss" xmlUrl="https://marginalrevolution.com/marginalrevolution/index.rdf"/>
-      <outline text="Noahpinion"               type="rss" xmlUrl="https://www.noahpinion.blog/feed"/>
-      <outline text="Greg Mankiw's Blog"       type="rss" xmlUrl="https://gregmankiw.blogspot.com/feeds/posts/default"/>
-      <outline text="Tim Harford (Undercover Economist)" type="rss" xmlUrl="https://timharford.com/feed/"/>
-      <outline text="Calculated Risk"          type="rss" xmlUrl="https://www.calculatedriskblog.com/feeds/posts/default"/>
-      <outline text="St. Louis Fed (FRED Blog)" type="rss" xmlUrl="https://fredblog.stlouisfed.org/feed/"/>
-      <outline text="IMF Blog"                 type="rss" xmlUrl="https://www.imf.org/en/Blogs/rss"/>
-    </outline>
-    <outline text="Governance &amp; Compliance">
-      <outline text="NCSC-NL Advisories"       type="rss" xmlUrl="https://advisories.ncsc.nl/rss/advisories"/>
-      <outline text="DNB Supervisory News"     type="rss" xmlUrl="https://www.dnb.nl/en/rss/news/"/>
-      <outline text="NIST News"                type="rss" xmlUrl="https://www.nist.gov/news-events/news/rss.xml"/>
-    </outline>
-    <outline text="News">
-      <outline text="BBC World"                type="rss" xmlUrl="http://feeds.bbci.co.uk/news/world/rss.xml"/>
-      <outline text="The Economist"            type="rss" xmlUrl="https://www.economist.com/international/rss.xml"/>
-    </outline>
-    <outline text="Long-Form &amp; High-Signal">
-      <outline text="Stratechery"              type="rss" xmlUrl="https://stratechery.com/feed/"/>
-    </outline>
-  <outline text="Science and Practice">
-  <outline text="Ars Technica Science" type="rss" xmlUrl="https://feeds.arstechnica.com/arstechnica/science"/>
-  <outline text="Julia Evans" type="rss" xmlUrl="https://jvns.ca/atom.xml"/>
-  <outline text="Brendan Gregg" type="rss" xmlUrl="https://www.brendangregg.com/blog/rss.xml"/>
+<opml version="2.0"><body>
+<outline text="Security">
+<outline text="Krebs" type="rss" xmlUrl="https://krebsonsecurity.com/feed/"/>
+<outline text="Schneier" type="rss" xmlUrl="https://www.schneier.com/blog/atom.xml"/>
+<outline text="The Record" type="rss" xmlUrl="https://therecord.media/feed"/>
+<outline text="BleepingComputer" type="rss" xmlUrl="https://www.bleepingcomputer.com/feed/"/>
+<outline text="SANS ISC" type="rss" xmlUrl="https://isc.sans.edu/rssfeed.xml"/>
+<outline text="Project Zero" type="rss" xmlUrl="https://googleprojectzero.blogspot.com/feeds/posts/default"/>
+<outline text="Trail of Bits" type="rss" xmlUrl="https://blog.trailofbits.com/feed/"/>
+<outline text="PortSwigger Research" type="rss" xmlUrl="https://portswigger.net/research/rss"/>
+<outline text="The DFIR Report" type="rss" xmlUrl="https://thedfirreport.com/feed/"/>
+<outline text="Troy Hunt" type="rss" xmlUrl="https://www.troyhunt.com/rss/"/>
 </outline>
-</body>
-</opml>
+<outline text="IT and Engineering">
+<outline text="LWN" type="rss" xmlUrl="https://lwn.net/headlines/rss"/>
+<outline text="Martin Fowler" type="rss" xmlUrl="https://martinfowler.com/feed.atom"/>
+<outline text="Pragmatic Engineer" type="rss" xmlUrl="https://newsletter.pragmaticengineer.com/feed"/>
+<outline text="Dan Luu" type="rss" xmlUrl="https://danluu.com/atom.xml"/>
+<outline text="Julia Evans" type="rss" xmlUrl="https://jvns.ca/atom.xml"/>
+<outline text="Brendan Gregg" type="rss" xmlUrl="https://www.brendangregg.com/blog/rss.xml"/>
+<outline text="Marc Brooker" type="rss" xmlUrl="https://brooker.co.za/blog/rss.xml"/>
+<outline text="Simon Willison" type="rss" xmlUrl="https://simonwillison.net/atom/entries/"/>
+<outline text="Cloudflare" type="rss" xmlUrl="https://blog.cloudflare.com/rss/"/>
+<outline text="Netflix Tech" type="rss" xmlUrl="https://netflixtechblog.com/feed"/>
+</outline>
+<outline text="Cloud and Homelab">
+<outline text="Kubernetes" type="rss" xmlUrl="https://kubernetes.io/feed.xml"/>
+<outline text="CNCF" type="rss" xmlUrl="https://www.cncf.io/feed/"/>
+<outline text="Flux" type="rss" xmlUrl="https://fluxcd.io/blog/index.xml"/>
+<outline text="Sidero Labs" type="rss" xmlUrl="https://www.siderolabs.com/feed/"/>
+<outline text="Tailscale" type="rss" xmlUrl="https://tailscale.com/blog/index.xml"/>
+<outline text="AWS Architecture" type="rss" xmlUrl="https://aws.amazon.com/blogs/architecture/feed/"/>
+<outline text="Jeff Geerling" type="rss" xmlUrl="https://www.jeffgeerling.com/blog.xml"/>
+<outline text="ServeTheHome" type="rss" xmlUrl="https://www.servethehome.com/feed/"/>
+</outline>
+<outline text="Science">
+<outline text="Quanta" type="rss" xmlUrl="https://www.quantamagazine.org/feed/"/>
+<outline text="Ars Science" type="rss" xmlUrl="https://feeds.arstechnica.com/arstechnica/science"/>
+<outline text="Our World in Data" type="rss" xmlUrl="https://ourworldindata.org/atom.xml"/>
+</outline>
+<outline text="Cars and Mechanics">
+<outline text="The Autopian" type="rss" xmlUrl="https://www.theautopian.com/feed/"/>
+<outline text="Ars Cars" type="rss" xmlUrl="https://feeds.arstechnica.com/arstechnica/cars"/>
+<outline text="Hagerty" type="rss" xmlUrl="https://www.hagerty.com/media/feed/"/>
+<outline text="Practical Engineering" type="rss" xmlUrl="https://practical.engineering/blog?format=rss"/>
+<outline text="Engineering Explained" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UClqhvGmHcvWL9w3R48t9QXQ"/>
+</outline>
+<outline text="Economics and Housing">
+<outline text="Marginal Revolution" type="rss" xmlUrl="https://marginalrevolution.com/feed"/>
+<outline text="Liberty Street Economics" type="rss" xmlUrl="https://libertystreeteconomics.newyorkfed.org/feed/"/>
+<outline text="Bank Underground" type="rss" xmlUrl="https://bankunderground.co.uk/feed/"/>
+<outline text="ECB" type="rss" xmlUrl="https://www.ecb.europa.eu/rss/press.html"/>
+<outline text="Calculated Risk" type="rss" xmlUrl="https://www.calculatedriskblog.com/feeds/posts/default"/>
+<outline text="Construction Physics" type="rss" xmlUrl="https://www.construction-physics.com/feed"/>
+<outline text="Noahpinion" type="rss" xmlUrl="https://www.noahpinion.blog/feed"/>
+</outline>
+<outline text="News and Netherlands">
+<outline text="DutchNews" type="rss" xmlUrl="https://www.dutchnews.nl/feed/"/>
+<outline text="NOS Economie" type="rss" xmlUrl="https://feeds.nos.nl/nosnieuwseconomie"/>
+<outline text="NCSC-NL" type="rss" xmlUrl="https://advisories.ncsc.nl/rss/advisories"/>
+</outline>
+</body></opml>
