@@ -54,7 +54,7 @@ resource "opnsense_unbound_host_override" "lan" {
 
 # Catch-all: every other *.lan name is a web app behind Traefik.
 resource "opnsense_unbound_host_override" "app" {
-  for_each = toset(["auth", "blocky", "cilium", "dashy", "freshrss", "immich", "jellyfin",
+  for_each = toset(["auth", "longhorn", "blocky", "cilium", "dashy", "freshrss", "immich", "jellyfin",
     "jellyseerr", "joplin", "prowlarr", "qbittorrent", "radarr", "sonarr"])
   enabled     = true
   description = "${each.key} via Traefik"

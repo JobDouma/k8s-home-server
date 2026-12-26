@@ -118,6 +118,11 @@ data:
             url: https://cilium.lan
 
 
+          - title: Longhorn
+            description: Longhorn block storage (for k8s)
+            icon: fas fa-hdd
+            url: https://longhorn.lan
+
       - name: Infrastructure
         icon: fas fa-server
         items:
