@@ -17,6 +17,7 @@ spec:
   values:
     cronjob:
       schedule: "10 3 * * *"
+      timeZone: Europe/Amsterdam
       concurrencyPolicy: Forbid
       successfulJobsHistoryLimit: 1
       failedJobsHistoryLimit: 1
@@ -32,9 +33,7 @@ spec:
       - secretRef:
           name: renovate-secret
     env:
-      # NOTE: still set to debug to diagnose why the last clean run created no PRs.
-      # Drop back to "info" once that's resolved.
-      LOG_LEVEL: debug
+      LOG_LEVEL: info
       NODE_OPTIONS: "--max-old-space-size=2560"
 
     # ===== these are top-level chart values, not nested under `renovate:` =====
@@ -78,11 +77,9 @@ spec:
           "dependencyDashboard": true,
           "pinDigests": true,
           "baseBranchPatterns": ["main"],
-          "schedule": ["after 3am and before 5am"],
           "prCreation": "immediate",
           "prHourlyLimit": 10,
           "prConcurrentLimit": 15,
-          "rebaseWhen": "conflicted",
           "gitAuthor": "JobDouma <7521465+JobDouma@users.noreply.github.com>",
           "enabledManagers": [
             "flux",
@@ -143,8 +140,6 @@ spec:
           "packageRules": [
             {
               "matchUpdateTypes": ["minor", "patch", "digest"],
-              "groupName": "all non-major updates",
-              "groupSlug": "all-non-major",
               "automerge": true,
               "automergeType": "pr",
               "platformAutomerge": true,
