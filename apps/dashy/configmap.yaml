@@ -135,7 +135,7 @@ data:
             url: https://truenas.lan
           - title: Home Assistant
             icon: fas fa-home
-            url: http://ha.lan:8123
+            url: http://homeassistant.local/
 
 
       - name: Networking
@@ -150,21 +150,21 @@ data:
           - title: Omada
             description: Access Point Management
             icon: fas fa-wifi
-            url: https://omada.lan
+            url: https://10.10.10.6
 
           - title: Switch
             description: Horaco Managed Switch
             icon: fas fa-ethernet
-            url: https://switch.lan
+            url: http://10.10.10.3
 
           - title: OPNsense
             description: Firewall & Gateway
             icon: fas fa-ethernet
-            url: https://opnsense.lan
+            url: https://10.10.10.1
             
           - title: TP-Link Switch
             icon: fas fa-ethernet
-            url: http://tplink.lan
+            url: http://10.10.10.7
 
 
       - name: Security
