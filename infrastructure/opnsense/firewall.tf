@@ -45,8 +45,8 @@ resource "opnsense_firewall_alias" "private_nets" {
 resource "opnsense_firewall_alias" "admin_hosts" {
   name        = "admin_hosts"
   type        = "host"
-  content     = ["10.10.30.50", "10.10.30.51"]
-  description = "HOME devices allowed to manage MGMT (Desktop, Dell G5)"
+  content     = ["10.10.30.50", "10.10.30.52"]
+  description = "HOME devices allowed to manage MGMT (Desktop, laptop)"
 }
 
 resource "opnsense_firewall_alias" "admin_ports" {
@@ -459,4 +459,35 @@ resource "opnsense_firewall_filter" "camera_default_deny" {
     destination = { net = "any" }
   }
   sequence = 89
+}
+resource "opnsense_firewall_filter" "dhcp" {
+  for_each = {
+    iot    = { iface = "opt2", gw = "10.10.20.1", seq = 19 }
+    home   = { iface = "opt3", gw = "10.10.30.1", seq = 39 }
+    guest  = { iface = "opt4", gw = "10.10.40.1", seq = 59 }
+    camera = { iface = "opt5", gw = "10.10.50.1", seq = 79 }
+  }
+  description = "${upper(each.key)}: allow DHCP to OPNsense"
+  interface   = { interface = [each.value.iface] }
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    protocol    = "UDP"
+    source      = { net = "any", port = "68" }
+    destination = { net = each.value.gw, port = "67" }
+  }
+  sequence = each.value.seq
+}
+
+resource "opnsense_firewall_filter" "home_truenas_nfs" {
+  description = "HOME: allow TrueNAS NFS"
+  interface   = { interface = ["opt3"] }
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    protocol    = "TCP"
+    source      = { net = "10.10.30.0/24" }
+    destination = { net = "10.10.10.10", port = "2049" }
+  }
+  sequence = 52
 }

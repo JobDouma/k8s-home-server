@@ -23,6 +23,7 @@ output "dhcp_subnet_ids" {
 output "firewall_rule_ids" {
   description = "Created firewall rule IDs"
   value = merge(
+    { for k, v in opnsense_firewall_filter.dhcp : "dhcp_${k}" => v.id },
     { for k, v in opnsense_firewall_filter.block_private : "block_private_${k}" => v.id },
     { for k, v in opnsense_firewall_filter.block_dot     : "block_dot_${k}"     => v.id },
     {
