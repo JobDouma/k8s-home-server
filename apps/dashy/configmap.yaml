@@ -123,19 +123,19 @@ data:
         items:
           - title: Proxmox Topton
             icon: fas fa-server
-            url: https://pve-topton.lan:8006
+            url: https://10.10.10.20:8006
           - title: Proxmox Lenovo
             icon: fas fa-server
-            url: https://pve-lenovo.lan:8006
+            url: https://10.10.10.21:8006
           - title: Proxmox HP
             icon: fas fa-server
-            url: https://pve-hp1.lan:8006
+            url: https://10.10.10.22:8006
           - title: TrueNAS
             icon: fas fa-database
-            url: https://truenas.lan
+            url: https://10.10.10.10
           - title: Home Assistant
             icon: fas fa-home
-            url: http://homeassistant.local/
+            url: http://10.10.10.15:8123
 
 
       - name: Networking
