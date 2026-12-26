@@ -6,3 +6,5 @@ resources:
   - helmrepository.yaml
   - helmrelease.yaml
   - backup.yaml
+  - certificate.yaml
+  - ingressroute.yaml
