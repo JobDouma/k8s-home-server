@@ -118,14 +118,29 @@ data:
             url: https://cilium.lan
 
 
+          - title: Longhorn
+            description: Longhorn block storage (for k8s)
+            icon: fas fa-hdd
+            url: https://longhorn.lan
+
       - name: Infrastructure
         icon: fas fa-server
         items:
-
+          - title: Proxmox Topton
+            icon: fas fa-server
+            url: https://10.10.10.20:8006
+          - title: Proxmox Lenovo
+            icon: fas fa-server
+            url: https://10.10.10.21:8006
+          - title: Proxmox HP
+            icon: fas fa-server
+            url: https://10.10.10.22:8006
           - title: TrueNAS
-            description: Storage System
             icon: fas fa-database
-            url: https://truenas.lan
+            url: https://10.10.10.10
+          - title: Home Assistant
+            icon: fas fa-home
+            url: http://10.10.10.15:8123
 
 
       - name: Networking
@@ -140,17 +155,21 @@ data:
           - title: Omada
             description: Access Point Management
             icon: fas fa-wifi
-            url: https://omada.lan
+            url: https://10.10.10.6
 
           - title: Switch
             description: Horaco Managed Switch
             icon: fas fa-ethernet
-            url: https://switch.lan
+            url: http://10.10.10.3
 
           - title: OPNsense
             description: Firewall & Gateway
             icon: fas fa-ethernet
-            url: https://opnsense.lan
+            url: https://10.10.10.1
+            
+          - title: TP-Link Switch
+            icon: fas fa-ethernet
+            url: http://10.10.10.7
 
 
       - name: Security

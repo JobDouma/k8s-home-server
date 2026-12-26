@@ -15,6 +15,8 @@
 locals {
   # hostname => { ip, description }
   lan_hosts = {
+    ha       = { ip = "10.10.10.15", description = "Home Assistant" }
+    tplink   = { ip = "10.10.10.7", description = "TP-Link TL-SG108PE" }
     # ── VIPs ──────────────────────────────────────────────────
     dns     = { ip = "10.10.10.53",  description = "Blocky DNS VIP (Cilium LB-IPAM)" }
     traefik = { ip = "10.10.10.100", description = "Traefik ingress VIP (Cilium LB-IPAM)" }
@@ -26,13 +28,12 @@ locals {
 
     # ── Servers ───────────────────────────────────────────────
     truenas = { ip = "10.10.10.10", description = "TrueNAS" }
-    auth    = { ip = "10.10.10.20", description = "Authentik (Ubuntu host), verify" }
     # rpi     = { ip = "10.10.10.12", description = "Raspberry Pi" }
 
     # ── Proxmox hosts ─────────────────────────────────────────
     pve-topton = { ip = "10.10.10.20", description = "Proxmox Topton" }
-    pve-hp1    = { ip = "10.10.10.21", description = "Proxmox HP ProDesk 1" }
-    pve-lenovo = { ip = "10.10.10.22", description = "Proxmox Lenovo" }
+    pve-hp1    = { ip = "10.10.10.22", description = "Proxmox HP ProDesk 1" }
+    pve-lenovo = { ip = "10.10.10.21", description = "Proxmox Lenovo" }
 
     # ── Talos nodes ───────────────────────────────────────────
     cp-topton   = { ip = "10.10.10.30", description = "Talos control plane" }
@@ -52,10 +53,12 @@ resource "opnsense_unbound_host_override" "lan" {
 }
 
 # Catch-all: every other *.lan name is a web app behind Traefik.
-resource "opnsense_unbound_host_override" "lan_wildcard" {
+resource "opnsense_unbound_host_override" "app" {
+  for_each = toset(["auth", "longhorn", "blocky", "cilium", "dashy", "freshrss", "immich", "jellyfin",
+    "jellyseerr", "joplin", "prowlarr", "qbittorrent", "radarr", "sonarr"])
   enabled     = true
-  description = "All other *.lan apps resolve to Traefik"
-  hostname    = "*"
+  description = "${each.key} via Traefik"
+  hostname    = each.key
   domain      = "lan"
   type        = "A"
   server      = "10.10.10.100"
