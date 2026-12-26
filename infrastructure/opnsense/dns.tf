@@ -15,6 +15,8 @@
 locals {
   # hostname => { ip, description }
   lan_hosts = {
+    ha       = { ip = "10.10.10.15", description = "Home Assistant" }
+    tplink   = { ip = "10.10.10.7", description = "TP-Link TL-SG108PE" }
     # ── VIPs ──────────────────────────────────────────────────
     dns     = { ip = "10.10.10.53",  description = "Blocky DNS VIP (Cilium LB-IPAM)" }
     traefik = { ip = "10.10.10.100", description = "Traefik ingress VIP (Cilium LB-IPAM)" }

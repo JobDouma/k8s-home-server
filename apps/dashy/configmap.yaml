@@ -121,11 +121,21 @@ data:
       - name: Infrastructure
         icon: fas fa-server
         items:
-
+          - title: Proxmox Topton
+            icon: fas fa-server
+            url: https://pve-topton.lan:8006
+          - title: Proxmox Lenovo
+            icon: fas fa-server
+            url: https://pve-lenovo.lan:8006
+          - title: Proxmox HP
+            icon: fas fa-server
+            url: https://pve-hp1.lan:8006
           - title: TrueNAS
-            description: Storage System
             icon: fas fa-database
             url: https://truenas.lan
+          - title: Home Assistant
+            icon: fas fa-home
+            url: http://ha.lan:8123
 
 
       - name: Networking
@@ -151,6 +161,10 @@ data:
             description: Firewall & Gateway
             icon: fas fa-ethernet
             url: https://opnsense.lan
+            
+          - title: TP-Link Switch
+            icon: fas fa-ethernet
+            url: http://tplink.lan
 
 
       - name: Security
