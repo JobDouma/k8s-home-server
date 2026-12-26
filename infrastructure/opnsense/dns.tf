@@ -30,8 +30,8 @@ locals {
 
     # ── Proxmox hosts ─────────────────────────────────────────
     pve-topton = { ip = "10.10.10.20", description = "Proxmox Topton" }
-    pve-hp1    = { ip = "10.10.10.21", description = "Proxmox HP ProDesk 1" }
-    pve-lenovo = { ip = "10.10.10.22", description = "Proxmox Lenovo" }
+    pve-hp1    = { ip = "10.10.10.22", description = "Proxmox HP ProDesk 1" }
+    pve-lenovo = { ip = "10.10.10.21", description = "Proxmox Lenovo" }
 
     # ── Talos nodes ───────────────────────────────────────────
     cp-topton   = { ip = "10.10.10.30", description = "Talos control plane" }

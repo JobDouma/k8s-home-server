@@ -29,7 +29,7 @@ variable "nvr_ip" {
 variable "home_assistant_ip" {
   description = "IP address of Home Assistant on the MGMT VLAN"
   type        = string
-  default     = "10.10.10.201"
+  default     = "10.10.10.15"
 }
 
 # ── VLAN definitions ──────────────────────────────────────────────
