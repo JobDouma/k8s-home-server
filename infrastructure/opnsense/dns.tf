@@ -26,7 +26,6 @@ locals {
 
     # ── Servers ───────────────────────────────────────────────
     truenas = { ip = "10.10.10.10", description = "TrueNAS" }
-    auth    = { ip = "10.10.10.20", description = "Authentik (Ubuntu host), verify" }
     # rpi     = { ip = "10.10.10.12", description = "Raspberry Pi" }
 
     # ── Proxmox hosts ─────────────────────────────────────────
@@ -52,11 +51,3 @@ resource "opnsense_unbound_host_override" "lan" {
 }
 
 # Catch-all: every other *.lan name is a web app behind Traefik.
-resource "opnsense_unbound_host_override" "lan_wildcard" {
-  enabled     = true
-  description = "All other *.lan apps resolve to Traefik"
-  hostname    = "*"
-  domain      = "lan"
-  type        = "A"
-  server      = "10.10.10.100"
-}

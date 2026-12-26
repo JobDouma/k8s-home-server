@@ -332,13 +332,13 @@ resource "opnsense_kea_dhcpv4_reservation" "jobs_hammer" {
   description  = "Job's laptop"
 }
 
-# resource "opnsense_kea_dhcpv4_reservation" "sonos_arc" {
-#   subnet_id    = opnsense_kea_dhcpv4_subnet.home.id
-#   ip_address   = "10.10.30.60"
-#   mac_address  = "TODO:SO:30:60:00:00"
-#   hostname     = "sonos-arc"
-#   description  = "Sonos Arc Ultra"
-# }
+resource "opnsense_kea_dhcpv4_reservation" "samsung_tv" {
+  subnet_id   = opnsense_kea_dhcpv4_subnet.home.id
+  ip_address  = "10.10.30.53"
+  mac_address = "00:7D:3B:8D:4F:BE"
+  hostname    = "samsung-tv"
+  description = "Samsung S99H TV"
+}
 
 # ─────────────────────────────────────────────────────────────────
 # Static DHCP reservations — CAMERA VLAN (50)

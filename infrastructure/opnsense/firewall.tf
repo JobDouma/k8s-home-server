@@ -323,6 +323,19 @@ resource "opnsense_firewall_filter" "home_to_blocky_vip" {
   sequence = 50
 }
 
+resource "opnsense_firewall_filter" "tv_jellyfin" {
+  description = "TV: allow Jellyfin HTTP"
+  interface   = { interface = ["opt3"] } # IoT: opt2
+  filter = {
+    action      = "pass"
+    direction   = "in"
+    protocol    = "TCP"
+    source      = { net = "10.10.30.53/32" } # TV's IP
+    destination = { net = "10.10.10.210", port = "8096" }
+  }
+  sequence = 51 # IoT: 24
+}
+
 resource "opnsense_firewall_filter" "home_internet" {
   description = "HOME: allow Internet access"
   interface   = { interface = ["opt3"] }
