@@ -74,7 +74,7 @@ spec:
           "autodiscover": false,
           "onboarding": false,
           "requireConfig": "optional",
-          "dependencyDashboard": true,
+          "dependencyDashboard": {"enabled": true},
           "pinDigests": true,
           "baseBranchPatterns": ["main"],
           "prCreation": "immediate",
@@ -138,6 +138,7 @@ spec:
             ]
           },
           "packageRules": [
+            {"matchFileNames": ["**/flux-system/gotk-components.yaml"], "pinDigests": false},
             {
               "matchUpdateTypes": ["minor", "patch", "digest"],
               "automerge": true,
