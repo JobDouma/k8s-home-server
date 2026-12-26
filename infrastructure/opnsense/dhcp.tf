@@ -186,13 +186,7 @@ resource "opnsense_kea_dhcpv4_reservation" "talos_cp_3" {
 # }
 
 # Home Assistant — referenced by iot_ha, home_ha, camera_ha
-# resource "opnsense_kea_dhcpv4_reservation" "home_assistant" {
-#   subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-#   ip_address   = var.home_assistant_ip
-#   mac_address  = "TODO:HA:MGMT:MAC:00"
-#   hostname     = "home-assistant"
-#   description  = "Home Assistant (referenced by iot_ha, home_ha, camera_ha)"
-# }
+
 
 # Network gear — DHCP reservations on MGMT VLAN
 
@@ -218,6 +212,14 @@ resource "opnsense_kea_dhcpv4_reservation" "TL-SG108PE" {
   mac_address  = "60:15:6F:87:84:9F"
   hostname     = "TL-SG108PE"
   description  = "TP-Link TL-SG108PE switch"
+}
+
+resource "opnsense_kea_dhcpv4_reservation" "home_assistant" {
+  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address   = "10.10.10.15"
+  mac_address  = "bc:24:11:32:45:1e"
+  hostname     = "home-assistant"
+  description  = "Home Assistant (referenced by iot_ha, home_ha, camera_ha)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "dell_g5" {
