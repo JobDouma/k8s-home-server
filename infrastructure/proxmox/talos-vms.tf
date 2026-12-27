@@ -34,7 +34,7 @@ resource "proxmox_virtual_environment_vm" "talos" {
   }
 
   memory {
-    dedicated = 8192
+    dedicated = each.value.memory
   }
 
   disk {

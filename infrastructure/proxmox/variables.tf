@@ -25,7 +25,7 @@ variable "cluster_name" {
 
 variable "talos_version" {
   type    = string
-  default = "v1.14.6"
+  default = "v1.14.9"
 }
 
 variable "talos_extensions" {
@@ -131,3 +131,7 @@ variable "haos_version" {
 #   type        = bool
 #   default     = false
 # }
+variable "talos_iso_version" {
+  type    = string
+  default = "v1.14.6"
+}
