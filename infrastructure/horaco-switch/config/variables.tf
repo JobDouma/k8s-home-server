@@ -121,7 +121,7 @@ variable "host_vlan_prefix" {
 variable "migrate_mgmt_to_vlan10" {
   description = "Move the mgmt IP from vlan1 to the mgmt VLAN SVI (removes it from vlan1 first)."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "dry_run" {
@@ -134,4 +134,8 @@ variable "save_after_verify" {
   description = "If true, save to flash only AFTER the switch is confirmed reachable on mgmt_ip. If false, changes stay in running-config and a power cycle rolls them back."
   type        = bool
   default     = false
+}
+variable "ap_port" {
+  type    = string
+  default = "mgi1"
 }
