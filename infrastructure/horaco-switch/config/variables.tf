@@ -139,3 +139,8 @@ variable "ap_port" {
   type    = string
   default = "mgi1"
 }
+
+variable "mgmt_gateway" {
+  type    = string
+  default = "10.10.10.1"
+}
