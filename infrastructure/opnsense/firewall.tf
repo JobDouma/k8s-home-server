@@ -147,7 +147,7 @@ resource "opnsense_firewall_filter" "iot_ha" {
     direction   = "in"
     protocol    = "TCP"
     source      = { net = "10.10.20.0/24" }
-    destination = { net = var.home_assistant_ip, port = "8123" }
+    destination = { net = var.home_assistant_ip, port = "80" }
   }
   sequence = 22
 }
@@ -214,7 +214,7 @@ resource "opnsense_firewall_filter" "home_ha" {
     direction   = "in"
     protocol    = "TCP"
     source      = { net = "10.10.30.0/24" }
-    destination = { net = var.home_assistant_ip, port = "8123" }
+    destination = { net = var.home_assistant_ip, port = "80" }
   }
   sequence = 42
 }
@@ -443,7 +443,7 @@ resource "opnsense_firewall_filter" "camera_ha" {
     direction   = "in"
     protocol    = "TCP"
     source      = { net = "10.10.50.0/24" }
-    destination = { net = var.home_assistant_ip, port = "8123" }
+    destination = { net = var.home_assistant_ip, port = "80" }
   }
   sequence = 83
 }
