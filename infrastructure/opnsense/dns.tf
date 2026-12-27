@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────
 # DNS host overrides (Unbound on OPNsense)
 # ─────────────────────────────────────────────────────────────────
-# Every VLAN's DHCP hands out its OPNsense gateway as resolver, so
+# Every VLAN's DHCP hands out Blocky (10.10.10.53), so .lan lookups must reach
 # Unbound must know every .lan name. Resolution order:
 #   1. Specific records below (infra devices, VIPs)
 #   2. Wildcard *.lan -> Traefik (all web apps: jellyfin, immich, ...)
@@ -15,10 +15,10 @@
 locals {
   # hostname => { ip, description }
   lan_hosts = {
-    ha       = { ip = "10.10.10.15", description = "Home Assistant" }
-    tplink   = { ip = "10.10.10.7", description = "TP-Link TL-SG108PE" }
+    ha     = { ip = "10.10.10.15", description = "Home Assistant" }
+    tplink = { ip = "10.10.10.7", description = "TP-Link TL-SG108PE" }
     # ── VIPs ──────────────────────────────────────────────────
-    dns     = { ip = "10.10.10.53",  description = "Blocky DNS VIP (Cilium LB-IPAM)" }
+    dns     = { ip = "10.10.10.53", description = "Blocky DNS VIP (Cilium LB-IPAM)" }
     traefik = { ip = "10.10.10.100", description = "Traefik ingress VIP (Cilium LB-IPAM)" }
 
     # ── Network gear ──────────────────────────────────────────
@@ -36,9 +36,9 @@ locals {
     pve-lenovo = { ip = "10.10.10.21", description = "Proxmox Lenovo" }
 
     # ── Talos nodes ───────────────────────────────────────────
-    cp-topton   = { ip = "10.10.10.30", description = "Talos control plane" }
-    cp-lenovo   = { ip = "10.10.10.31", description = "Talos worker (Lenovo)" }
-    cp-hp1      = { ip = "10.10.10.32", description = "Talos worker (HP ProDesk 1)" }
+    cp-topton = { ip = "10.10.10.30", description = "Talos control plane" }
+    cp-lenovo = { ip = "10.10.10.31", description = "Talos worker (Lenovo)" }
+    cp-hp1    = { ip = "10.10.10.32", description = "Talos worker (HP ProDesk 1)" }
   }
 }
 
@@ -55,7 +55,7 @@ resource "opnsense_unbound_host_override" "lan" {
 # Catch-all: every other *.lan name is a web app behind Traefik.
 resource "opnsense_unbound_host_override" "app" {
   for_each = toset(["auth", "longhorn", "blocky", "cilium", "dashy", "freshrss", "immich", "jellyfin",
-    "jellyseerr", "joplin", "prowlarr", "qbittorrent", "radarr", "sonarr"])
+  "jellyseerr", "joplin", "prowlarr", "qbittorrent", "radarr", "sonarr"])
   enabled     = true
   description = "${each.key} via Traefik"
   hostname    = each.key

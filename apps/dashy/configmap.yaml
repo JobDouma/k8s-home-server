@@ -140,7 +140,7 @@ data:
             url: https://10.10.10.10
           - title: Home Assistant
             icon: fas fa-home
-            url: http://10.10.10.15:8123
+            url: http://10.10.10.15
 
 
       - name: Networking
