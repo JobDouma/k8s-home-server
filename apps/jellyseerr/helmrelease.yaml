@@ -11,7 +11,7 @@ spec:
       retries: 3
   upgrade:
     remediation:
-      retries: 0 # no automatic rollback onto a migrated config
+      retries: 3
   chart:
     spec:
       chart: app-template
