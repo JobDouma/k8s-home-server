@@ -70,7 +70,7 @@ resource "proxmox_virtual_environment_vm" "homeassistant" {
   }
 
   memory {
-    dedicated = 4096
+    dedicated = 8192
   }
 
   efi_disk {
@@ -109,5 +109,5 @@ output "homeassistant_vm_id" {
 }
 
 output "homeassistant_url" {
-  value = "http://homeassistant.local:8123  (or http://<dhcp-ip>:8123)"
+  value = "ha.lan"
 }

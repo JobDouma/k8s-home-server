@@ -3,6 +3,7 @@
 # Authentik itself is deployed from infrastructure/authentik with docker compose.
 
 resource "proxmox_download_file" "ubuntu_cloud_image" {
+  overwrite = false
   content_type        = "import"
   datastore_id        = var.iso_datastore_id
   node_name           = "pve-lenovo"
