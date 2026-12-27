@@ -34,7 +34,7 @@ resource "opnsense_kea_dhcpv4_subnet" "iot" {
   description     = "IOT - IoT Devices"
   pools           = ["${var.dhcp_pools.iot.range_from} - ${var.dhcp_pools.iot.range_to}"]
   routers         = [var.vlans.iot.gateway]
-  dns_servers     = [var.vlans.iot.gateway]
+  dns_servers     = ["10.10.10.53"]
   domain_name     = "lan"
   auto_collect    = false
   match_client_id = false
@@ -45,7 +45,7 @@ resource "opnsense_kea_dhcpv4_subnet" "home" {
   description     = "HOME - Home / Clients"
   pools           = ["${var.dhcp_pools.home.range_from} - ${var.dhcp_pools.home.range_to}"]
   routers         = [var.vlans.home.gateway]
-  dns_servers     = [var.vlans.home.gateway]
+  dns_servers     = ["10.10.10.53"]
   domain_name     = "lan"
   auto_collect    = false
   match_client_id = false
@@ -56,7 +56,7 @@ resource "opnsense_kea_dhcpv4_subnet" "guest" {
   description     = "GUEST - Guest Network"
   pools           = ["${var.dhcp_pools.guest.range_from} - ${var.dhcp_pools.guest.range_to}"]
   routers         = [var.vlans.guest.gateway]
-  dns_servers     = [var.vlans.guest.gateway]
+  dns_servers     = ["10.10.10.53"]
   domain_name     = "lan"
   auto_collect    = false
   match_client_id = false
@@ -67,7 +67,7 @@ resource "opnsense_kea_dhcpv4_subnet" "camera" {
   description     = "CAMERA - Camera / NVR"
   pools           = ["${var.dhcp_pools.camera.range_from} - ${var.dhcp_pools.camera.range_to}"]
   routers         = [var.vlans.camera.gateway]
-  dns_servers     = [var.vlans.camera.gateway]
+  dns_servers     = ["10.10.10.53"]
   domain_name     = "lan"
   auto_collect    = false
   match_client_id = false
@@ -86,11 +86,11 @@ resource "opnsense_kea_dhcpv4_subnet" "camera" {
 # ─────────────────────────────────────────────────────────────────
 
 resource "opnsense_kea_dhcpv4_reservation" "truenas" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address   = "10.10.10.10"
-  mac_address  = "00:e2:69:75:ea:e4" # bond0 (inherits enp2s0 MAC)
-  hostname     = "truenas"
-  description  = "TrueNAS Scale storage"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address  = "10.10.10.10"
+  mac_address = "00:e2:69:75:ea:e4" # bond0 (inherits enp2s0 MAC)
+  hostname    = "truenas"
+  description = "TrueNAS Scale storage"
 }
 
 # resource "opnsense_kea_dhcpv4_reservation" "omni" {
@@ -191,43 +191,43 @@ resource "opnsense_kea_dhcpv4_reservation" "talos_cp_3" {
 # Network gear — DHCP reservations on MGMT VLAN
 
 resource "opnsense_kea_dhcpv4_reservation" "horaco_switch" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address   = "10.10.10.3"
-  mac_address  = "1C:2A:A3:32:DB:F8"
-  hostname     = "horaco-core"
-  description  = "Horaco ZX-SWTG3624AS core switch"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address  = "10.10.10.3"
+  mac_address = "1C:2A:A3:32:DB:F8"
+  hostname    = "horaco-core"
+  description = "Horaco ZX-SWTG3624AS core switch"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "omada_eap770" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address   = "10.10.10.6"
-  mac_address  = "a8:29:48:ed:a3:00"
-  hostname     = "eap770"
-  description  = "Omada EAP770 (mgmt)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address  = "10.10.10.6"
+  mac_address = "a8:29:48:ed:a3:00"
+  hostname    = "eap770"
+  description = "Omada EAP770 (mgmt)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "TL-SG108PE" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address   = "10.10.10.7"
-  mac_address  = "60:15:6F:87:84:9F"
-  hostname     = "TL-SG108PE"
-  description  = "TP-Link TL-SG108PE switch"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address  = "10.10.10.7"
+  mac_address = "60:15:6F:87:84:9F"
+  hostname    = "TL-SG108PE"
+  description = "TP-Link TL-SG108PE switch"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "home_assistant" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address   = "10.10.10.15"
-  mac_address  = "bc:24:11:32:45:1e"
-  hostname     = "home-assistant"
-  description  = "Home Assistant (referenced by iot_ha, home_ha, camera_ha)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address  = "10.10.10.15"
+  mac_address = "bc:24:11:32:45:1e"
+  hostname    = "home-assistant"
+  description = "Home Assistant (referenced by iot_ha, home_ha, camera_ha)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "dell_g5" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address   = "10.10.10.51"        # outside the .101–.199 pool, no VIP
-  mac_address  = "00:4E:01:99:3C:B8"
-  hostname     = "dell-g5"
-  description  = "Dell G5 5590 (light inference)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
+  ip_address  = "10.10.10.51" # outside the .101–.199 pool, no VIP
+  mac_address = "00:4E:01:99:3C:B8"
+  hostname    = "dell-g5"
+  description = "Dell G5 5590 (light inference)"
 }
 
 # ─────────────────────────────────────────────────────────────────
@@ -267,43 +267,43 @@ resource "opnsense_kea_dhcpv4_reservation" "dell_g5" {
 # }
 
 resource "opnsense_kea_dhcpv4_reservation" "p1meter" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.iot.id
-  ip_address   = "10.10.20.40"
-  mac_address  = "5C:2F:AF:49:52:2C"
-  hostname     = "p1meter"
-  description  = "HomeWizard P1 meter (2.4G)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.iot.id
+  ip_address  = "10.10.20.40"
+  mac_address = "5C:2F:AF:49:52:2C"
+  hostname    = "p1meter"
+  description = "HomeWizard P1 meter (2.4G)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "siemens_oven" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.iot.id
-  ip_address   = "10.10.20.41"
-  mac_address  = "e4:67:a6:3f:45:9d"
-  hostname     = "siemens-oven"
-  description  = "Siemens oven (386100390235000482)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.iot.id
+  ip_address  = "10.10.20.41"
+  mac_address = "e4:67:a6:3f:45:9d"
+  hostname    = "siemens-oven"
+  description = "Siemens oven (386100390235000482)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "siemens_hood" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.iot.id
-  ip_address   = "10.10.20.42"
-  mac_address  = "E4:67:A6:09:B8:9C"
-  hostname     = "siemens-hood"
-  description  = "Siemens range hood (306030393847000383)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.iot.id
+  ip_address  = "10.10.20.42"
+  mac_address = "E4:67:A6:09:B8:9C"
+  hostname    = "siemens-hood"
+  description = "Siemens range hood (306030393847000383)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "siemens_hob" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.iot.id
-  ip_address   = "10.10.20.43"
-  mac_address  = "E4:67:A6:3D:3D:1A"
-  hostname     = "siemens-hob"
-  description  = "Siemens hob (336080392725001544)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.iot.id
+  ip_address  = "10.10.20.43"
+  mac_address = "E4:67:A6:3D:3D:1A"
+  hostname    = "siemens-hob"
+  description = "Siemens hob (336080392725001544)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "siemens_dishwasher" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.iot.id
-  ip_address   = "10.10.20.44"
-  mac_address  = "48:26:4C:C2:D1:6C"
-  hostname     = "siemens-dishwasher"
-  description  = "Siemens dishwasher (016100396695000914)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.iot.id
+  ip_address  = "10.10.20.44"
+  mac_address = "48:26:4C:C2:D1:6C"
+  hostname    = "siemens-dishwasher"
+  description = "Siemens dishwasher (016100396695000914)"
 }
 
 # ─────────────────────────────────────────────────────────────────
@@ -319,19 +319,19 @@ resource "opnsense_kea_dhcpv4_reservation" "siemens_dishwasher" {
 # }
 
 resource "opnsense_kea_dhcpv4_reservation" "galaxy_s24_ultra" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.home.id
-  ip_address   = "10.10.30.51"
-  mac_address  = "36:88:AA:AB:B0:13"
-  hostname     = "s24-ultra"
-  description  = "Samsung Galaxy S24 Ultra (Job)"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.home.id
+  ip_address  = "10.10.30.51"
+  mac_address = "36:88:AA:AB:B0:13"
+  hostname    = "s24-ultra"
+  description = "Samsung Galaxy S24 Ultra (Job)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "jobs_hammer" {
-  subnet_id    = opnsense_kea_dhcpv4_subnet.home.id
-  ip_address   = "10.10.30.52"
-  mac_address  = "98:3B:8F:EC:2A:25"
-  hostname     = "jobs-hammer"
-  description  = "Job's laptop"
+  subnet_id   = opnsense_kea_dhcpv4_subnet.home.id
+  ip_address  = "10.10.30.52"
+  mac_address = "98:3B:8F:EC:2A:25"
+  hostname    = "jobs-hammer"
+  description = "Job's laptop"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "samsung_tv" {

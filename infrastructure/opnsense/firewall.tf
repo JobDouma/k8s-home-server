@@ -59,7 +59,7 @@ resource "opnsense_firewall_alias" "admin_ports" {
 resource "opnsense_firewall_alias" "dot_port" {
   name        = "dot_port"
   type        = "port"
-  content     = ["853"]
+  content     = ["53", "853"]
   description = "DNS over TLS / QUIC"
 }
 
@@ -83,7 +83,7 @@ resource "opnsense_firewall_filter" "block_private" {
 # Stop DoT/DoQ from bypassing Blocky (DoH cannot be blocked this way)
 resource "opnsense_firewall_filter" "block_dot" {
   for_each    = local.egress_vlans
-  description = "${upper(each.key)}: block DNS-over-TLS/QUIC"
+  description = "${upper(each.key)}: block external DNS, DoT, DoQ"
   interface   = { interface = [each.value.iface] }
   filter = {
     action      = "block"
@@ -114,14 +114,14 @@ resource "opnsense_firewall_filter" "mgmt_allow_all" {
 # ── IOT VLAN (opt2) ──────────────────────────────────────────────
 
 resource "opnsense_firewall_filter" "iot_dns" {
-  description = "IOT: allow DNS to OPNsense"
+  description = "IOT: allow DNS to Blocky"
   interface   = { interface = ["opt2"] }
   filter = {
     action      = "pass"
     direction   = "in"
     protocol    = "TCP/UDP"
     source      = { net = "10.10.20.0/24" }
-    destination = { net = "10.10.20.1", port = "53" }
+    destination = { net = "10.10.10.53", port = "53" }
   }
   sequence = 20
 }
@@ -353,14 +353,14 @@ resource "opnsense_firewall_filter" "home_internet" {
 # DNS/NTP to the gateway, then Internet only.
 
 resource "opnsense_firewall_filter" "guest_dns" {
-  description = "GUEST: allow DNS to OPNsense"
+  description = "GUEST: allow DNS to Blocky"
   interface   = { interface = ["opt4"] }
   filter = {
     action      = "pass"
     direction   = "in"
     protocol    = "TCP/UDP"
     source      = { net = "10.10.40.0/24" }
-    destination = { net = "10.10.40.1", port = "53" }
+    destination = { net = "10.10.10.53", port = "53" }
   }
   sequence = 60
 }
@@ -397,14 +397,14 @@ resource "opnsense_firewall_filter" "guest_internet" {
 # sequence 89. Do NOT remove the default deny.
 
 resource "opnsense_firewall_filter" "camera_dns" {
-  description = "CAMERA: allow DNS to OPNsense"
+  description = "CAMERA: allow DNS to Blocky"
   interface   = { interface = ["opt5"] }
   filter = {
     action      = "pass"
     direction   = "in"
     protocol    = "TCP/UDP"
     source      = { net = "10.10.50.0/24" }
-    destination = { net = "10.10.50.1", port = "53" }
+    destination = { net = "10.10.10.53", port = "53" }
   }
   sequence = 80
 }
