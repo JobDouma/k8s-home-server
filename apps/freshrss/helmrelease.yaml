@@ -32,13 +32,13 @@ spec:
           seed-feeds:
             image:
               repository: ghcr.io/freshrss/freshrss
-              tag: 1.30.4-alpine
+              tag: 1.30.4-alpine@sha256:840765ea01fbaa1ea5b59f298878d224f62a4e83f8bba74d1a192ccd1d13669a
             command: ["cp", "/seed/feeds.opml", "/var/www/FreshRSS/data/opml.xml"]
         containers:
           app:
             image:
               repository: ghcr.io/freshrss/freshrss
-              tag: 1.30.4-alpine
+              tag: 1.30.4-alpine@sha256:840765ea01fbaa1ea5b59f298878d224f62a4e83f8bba74d1a192ccd1d13669a
             env:
               - name: TZ
                 value: Europe/Amsterdam
