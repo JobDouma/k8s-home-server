@@ -45,8 +45,8 @@ resource "opnsense_firewall_alias" "private_nets" {
 resource "opnsense_firewall_alias" "admin_hosts" {
   name        = "admin_hosts"
   type        = "host"
-  content     = ["10.10.30.50", "10.10.30.52"]
-  description = "HOME devices allowed to manage MGMT (Desktop, laptop)"
+  content     = ["10.10.30.50", "10.10.30.51", "10.10.30.52", "10.10.30.54"]
+  description = "HOME devices allowed to manage MGMT (desktop, phone, laptop)"
 }
 
 resource "opnsense_firewall_alias" "admin_ports" {

@@ -223,11 +223,11 @@ resource "opnsense_kea_dhcpv4_reservation" "home_assistant" {
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "dell_g5" {
-  subnet_id   = opnsense_kea_dhcpv4_subnet.mgmt.id
-  ip_address  = "10.10.10.51" # outside the .101–.199 pool, no VIP
+  subnet_id   = opnsense_kea_dhcpv4_subnet.home.id
+  ip_address  = "10.10.30.54"
   mac_address = "00:4E:01:99:3C:B8"
   hostname    = "dell-g5"
-  description = "Dell G5 5590 (light inference)"
+  description = "Dell G5 5590 (wired NIC)"
 }
 
 # ─────────────────────────────────────────────────────────────────
@@ -331,7 +331,7 @@ resource "opnsense_kea_dhcpv4_reservation" "jobs_hammer" {
   ip_address  = "10.10.30.52"
   mac_address = "98:3B:8F:EC:2A:25"
   hostname    = "jobs-hammer"
-  description = "Job's laptop"
+  description = "Dell G5 (Wi-Fi NIC, WSL host)"
 }
 
 resource "opnsense_kea_dhcpv4_reservation" "samsung_tv" {
