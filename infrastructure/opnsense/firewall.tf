@@ -52,8 +52,8 @@ resource "opnsense_firewall_alias" "admin_hosts" {
 resource "opnsense_firewall_alias" "admin_ports" {
   name        = "admin_ports"
   type        = "port"
-  content     = ["22", "80", "443", "8006"]
-  description = "SSH, HTTP, HTTPS, Proxmox"
+  content     = ["22", "80", "443", "8006", "6443", "50000"]
+  description = "SSH, HTTP, HTTPS, Proxmox, Kube, Talos"
 }
 
 resource "opnsense_firewall_alias" "dot_port" {
