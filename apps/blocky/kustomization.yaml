@@ -5,6 +5,7 @@ resources:
   - certificate.yaml
   - configmap.yaml
   - helmrelease.yaml
+  - pdb.yaml
   - helmrepository.yaml
   - ingressroute.yaml
   - namespace.yaml

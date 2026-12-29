@@ -25,7 +25,7 @@ variable "cluster_name" {
 
 variable "talos_version" {
   type    = string
-  default = "v1.14.6"
+  default = "v1.14.9"
 }
 
 variable "talos_extensions" {
@@ -105,7 +105,7 @@ variable "authentik_bootstrap_password" {
 variable "haos_version" {
   description = "Home Assistant OS release (e.g. '13.2'). See https://github.com/home-assistant/operating-system/releases"
   type        = string
-  default     = "18.4" # ← bump to the latest stable release
+  default     = "18.4" # 18.5 is a Raspberry Pi/Yellow-only release
 }
 
 # ── Talos control-plane upgrade safety ─────────────────────
@@ -131,3 +131,7 @@ variable "haos_version" {
 #   type        = bool
 #   default     = false
 # }
+variable "talos_iso_version" {
+  type    = string
+  default = "v1.14.6"
+}

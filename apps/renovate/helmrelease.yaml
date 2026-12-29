@@ -17,6 +17,7 @@ spec:
   values:
     cronjob:
       schedule: "10 3 * * *"
+      timeZone: Europe/Amsterdam
       concurrencyPolicy: Forbid
       successfulJobsHistoryLimit: 1
       failedJobsHistoryLimit: 1
@@ -32,16 +33,14 @@ spec:
       - secretRef:
           name: renovate-secret
     env:
-      # NOTE: still set to debug to diagnose why the last clean run created no PRs.
-      # Drop back to "info" once that's resolved.
-      LOG_LEVEL: debug
+      LOG_LEVEL: info
       NODE_OPTIONS: "--max-old-space-size=2560"
 
     # ===== these are top-level chart values, not nested under `renovate:` =====
     image:
       repository: renovatebot/renovate
       registry: ghcr.io
-      tag: "45.6.4@sha256:552077ba188ea9baaf4dd6f962cb04cd334f12e55dad653369f402a400040985"
+      tag: "45.55.0@sha256:04203d0da3ab0e6c4d8aad6790275f18a934d1569d7194ede403192509b92756"
 
     resources:
       requests:
@@ -75,14 +74,12 @@ spec:
           "autodiscover": false,
           "onboarding": false,
           "requireConfig": "optional",
-          "dependencyDashboard": true,
+          "dependencyDashboard": {"enabled": true},
           "pinDigests": true,
           "baseBranchPatterns": ["main"],
-          "schedule": ["after 3am and before 5am"],
           "prCreation": "immediate",
           "prHourlyLimit": 10,
           "prConcurrentLimit": 15,
-          "rebaseWhen": "conflicted",
           "gitAuthor": "JobDouma <7521465+JobDouma@users.noreply.github.com>",
           "enabledManagers": [
             "flux",
@@ -141,10 +138,9 @@ spec:
             ]
           },
           "packageRules": [
+            {"matchFileNames": ["**/flux-system/gotk-components.yaml"], "pinDigests": false},
             {
               "matchUpdateTypes": ["minor", "patch", "digest"],
-              "groupName": "all non-major updates",
-              "groupSlug": "all-non-major",
               "automerge": true,
               "automergeType": "pr",
               "platformAutomerge": true,

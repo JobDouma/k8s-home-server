@@ -36,32 +36,44 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/fallenbagel/jellyseerr
-              tag: 2.7.3@sha256:9cc9e9ee6cd5cf5a23feb45c37742ba34cfd6314d81d259cddb373a97ac92cdd
+              repository: ghcr.io/seerr-team/seerr
+              tag: v3.5.2@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
             env:
               TZ: Europe/Amsterdam
               LOG_LEVEL: info
             ports:
               - name: http
                 containerPort: 5055
-            securityContext: # <-- ADDED
+            securityContext:
               runAsUser: 1000
               runAsGroup: 1000
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
             resources:
               requests:
                 cpu: 100m
                 memory: 256Mi
               limits:
-                memory: 512Mi
+                memory: 1Gi
             probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/status
+                    port: 5055
+                  periodSeconds: 10
+                  failureThreshold: 30
               readiness:
                 enabled: true
                 custom: true
                 spec:
                   httpGet:
-                    path: /
+                    path: /api/v1/status
                     port: 5055
-                  initialDelaySeconds: 60
                   periodSeconds: 10
                   failureThreshold: 6
               liveness:
@@ -69,9 +81,8 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /
+                    path: /api/v1/status
                     port: 5055
-                  initialDelaySeconds: 60
                   periodSeconds: 30
                   failureThreshold: 5
         strategy: Recreate

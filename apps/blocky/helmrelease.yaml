@@ -24,9 +24,11 @@ spec:
     controllers:
       main:
         replicas: 3
+        strategy: RollingUpdate
+        rollingUpdate:
+          unavailable: 1
+          surge: 0
         pod:
-          tolerations:
-          - operator: Exists
           affinity:
             podAntiAffinity:
               requiredDuringSchedulingIgnoredDuringExecution:

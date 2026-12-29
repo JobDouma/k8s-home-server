@@ -23,6 +23,8 @@ resource "null_resource" "switch_vlan_config" {
     environment = {
       SWITCH_PASS = var.switch_password
       LAG_MODE    = var.lag_mode
+      AP_PORT     = var.ap_port
+      MGMT_GW     = var.mgmt_gateway
     }
 
     command = <<-EOT
@@ -282,6 +284,18 @@ foreach vid {10 20 30 40 50} {
     cmd "switchport hybrid allowed vlan add $vid tagged" "config-if.*#"
 }
 cmd "exit" "config.*#"
+
+cmd "ip route 0.0.0.0/0 $env(MGMT_GW)" "config.*#"
+
+# AP port: MGMT stays untagged, SSID VLANs tagged
+if {[info exists env(AP_PORT)] && $env(AP_PORT) ne ""} {
+    cmd "interface $env(AP_PORT)" "config-if.*#"
+    cmd "switchport mode hybrid" "config-if.*#"
+    foreach vid {20 30 40} {
+        cmd "switchport hybrid allowed vlan add $vid tagged" "config-if.*#"
+    }
+    cmd "exit" "config.*#"
+}
 
 # Phase 3 - LAGs (empty by default)
 foreach lagid [array names lag_vlan] {
